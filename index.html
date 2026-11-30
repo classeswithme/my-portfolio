@@ -61,7 +61,7 @@ const SITE = {
   // ########################################################################
   live: {
     session1: "https://youtube.com/live/dskUP8quEzg?feature=share",   // <- Session 01  (12:00 PM - 6:00 PM)
-    session2: "https://youtube.com/live/eAPwXRYQNMc?feature=share",   // <- Session 02  (7:00 PM - 10:00 PM)
+    session2: "https://youtube.com/live/xbkElq1A1_A?feature=share",   // <- Session 02  (7:00 PM - 10:00 PM)
   },
 
 
@@ -1065,7 +1065,7 @@ run('lists',()=>{const P=SITE.projects||[],CS=SITE.caseStudies||[],CO=SITE.cours
   $('#kg').innerHTML=CO.map(x=>'<a class="card co" href="'+esc(x.link)+'"><span class="cover">'+esc(x.cover||String(x.title).split(' ')[0])+'</span><span class="tx"><span class="lvl">'+esc(x.level)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.about)+'</p>'+tg(x.tags)+'</span></a>').join('');
   $('#courseLead').textContent=word(CO.length)+' deep, structured playlists from first query to production-ready skills.';
   $('#ug').innerHTML=UP.map(x=>'<a href="'+esc(x.link)+'"><span class="m">'+esc(x.month)+'</span><span><h3>'+esc(x.title)+'</h3><p>'+esc(x.about)+'</p></span><span class="path">'+esc(x.path)+'</span></a>').join('');
-  $('#big').innerHTML=[[P.length,'Project playlists'],[CS.length,'Case studies'],[CO.length,'Course playlists'],['365+','Video tutorials'],['24/7','Live streams']].map(s=>'<div><div class="n">'+s[0]+'</div><div class="l">'+s[1]+'</div></div>').join('')});
+  $('#big').innerHTML=[[P.length,'Project playlists'],[CS.length,'Case studies'],[CO.length,'Course playlists'],['730+','Video tutorials'],['24/7','Live streams']].map(s=>'<div><div class="n">'+s[0]+'</div><div class="l">'+s[1]+'</div></div>').join('')});
 
 // ---- hover a project row: its video thumbnail follows the cursor
 run('peek',()=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
