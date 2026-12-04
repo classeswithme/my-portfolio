@@ -1254,7 +1254,7 @@ const N=new Set(P.map(p=>p.c)).size;
 
 // the words around the globe
 $('#reachRows').textContent=N+' rows';$('#reachFrom').textContent='taught from '+homeFull;$('#reachHome').textContent=homeFull;
-$('#gmHome').textContent=homeFull;$('#gmTitle').textContent=homeFull+' to the world';$('#gmCount').textContent=N+' countries';
+$('#gmHome').textContent=homeFull;$('#gmTitle').textContent=homeFull+' to the world';$('#gmCount').textContent=N+' locations';
 // {dates} in the line: the same day last month up to yesterday, worked out in IST
 const nI=new Date(Date.now()+OFF),yI=nI.getUTCFullYear(),mI=nI.getUTCMonth(),dI=nI.getUTCDate(),
  dFrom=new Date(Date.UTC(yI,mI-1,Math.min(dI,new Date(Date.UTC(yI,mI,0)).getUTCDate()))),dTo=new Date(Date.UTC(yI,mI,dI-1)),dm=d=>d.getUTCDate()+' '+MON[d.getUTCMonth()].slice(0,3);
