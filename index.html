@@ -1590,7 +1590,7 @@ const nI=new Date(Date.now()+OFF),yI=nI.getUTCFullYear(),mI=nI.getUTCMonth(),dI=
  dFrom=new Date(Date.UTC(yI,mI-1,Math.min(dI,new Date(Date.UTC(yI,mI,0)).getUTCDate()))),dTo=new Date(Date.UTC(yI,mI,dI-1)),dm=d=>d.getUTCDate()+' '+MON[d.getUTCMonth()].slice(0,3);
 const line=String(cfg.line==null?'':cfg.line).replace(/\{dates\}/gi,dm(dFrom)+' to '+dm(dTo)).trim(),lm=line.match(/^(\S*\d\S*)\s+(.+)$/);
 $('#reachN').innerHTML=(line?'<div>'+(lm?'<b>'+esc(lm[1])+'</b><span>'+esc(lm[2])+'</span>':'<span style="font-size:1.15rem;font-weight:650;color:var(--head);max-width:22ch">'+esc(line)+'</span>')+'</div>':'')
- +'<div><b>'+N+'</b><span>countries and regions where you can join</span></div>';
+ +'<div><b>'+N+'</b><span>locations from where you can join</span></div>';
 
 // The land: a 360 x 180 grid (1 degree squares) stored as run lengths. It was drawn for this page, so no map file has to load.
 const LAND='_nCHvJZIfiJdCyB2IaC0BiBEqCFiFXFyBcPmCJhFUC2BdLsCGlFOE3BgBGzCDkEGDDJDEBELIzB0DPkEKDFFNTqBtCDbZYM4CDGDUKXmBrCDcbYK4CHQECGBMUkBrCCahBHGqDHBVCEBPTiBqCENECFCvBLG5CEDUCDERRhBqCFKGBIBvBBUwBNTCJQGEF'
