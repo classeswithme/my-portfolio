@@ -99,6 +99,11 @@ const SITE = {
   // # 5   CHANGE ONLY WHEN NEEDED
   // ########################################################################
 
+  // Christmas theme: snow, lights, Santa and the rest. Your content never changes.
+  //   "auto" = switches itself on from 1 December to 6 January, every year
+  //   "on"   = always on          "off" = always off (the normal galaxy sky)
+  christmas: "auto",
+
   // Live timings in IST, 24-hour clock. The page shows "On air now" by
   // itself during these hours and a countdown the rest of the day.
   sessions: [
@@ -196,7 +201,11 @@ const SITE = {
 <script>
 /* the page opens on the galaxy (dark) sky; if a visitor switches to the light sky, that choice is remembered */
 (function(){var t;try{t=localStorage.getItem('cwm-sky')}catch(e){}
-document.documentElement.dataset.theme=t==='light'?'light':'dark'})();
+document.documentElement.dataset.theme=t==='light'?'light':'dark';
+/* Christmas: set by "christmas" in # 5 of the EDIT ZONE. "auto" = on from 1 December to 6 January (IST), "on" = always, "off" = never */
+var c='auto';try{c=String(SITE.christmas==null?'auto':SITE.christmas).trim().toLowerCase()}catch(e){}
+var d=new Date(Date.now()+19800000),m=d.getUTCMonth();
+if(c==='on'||(c!=='off'&&(m===11||(m===0&&d.getUTCDate()<=6))))document.documentElement.classList.add('xmas')})();
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -734,24 +743,252 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
   .spark path{stroke-dashoffset:0}
 }
 </style>
+<style id="xmas-theme">
+/* =========================================================================
+   CHRISTMAS
+   Every rule from here to the end of this <style> works only while <html>
+   has the class "xmas". "christmas" in # 5 of the EDIT ZONE sets it:
+   "auto" = 1 December to 6 January, "on" = always, "off" = never.
+   Without the class the page is the normal galaxy page, untouched.
+   ========================================================================= */
+.xm{display:none}
+.xmas .xm{display:block}
+
+/* ---------- X1. colours: a snowy morning (light) and a silent night (dark) ---------- */
+:root.xmas{
+  --paper:#edf3fb; --card:#ffffff; --ink:#13223a; --head:#0b4d32; --pen:#137645; --pencil:#53637d;
+  --line:rgba(11,77,50,.22); --edge:#0b4d32; --star:#e3a20b;
+  --nebula:
+    radial-gradient(58vw 50vh at 4% 0%,rgba(255,190,200,.45),transparent 70%),
+    radial-gradient(56vw 56vh at 98% 8%,rgba(186,232,210,.5),transparent 70%),
+    radial-gradient(70vw 60vh at 72% 100%,rgba(190,212,255,.55),transparent 70%),
+    radial-gradient(46vw 44vh at 12% 88%,rgba(255,224,165,.42),transparent 70%);
+  --red:#d3232b; --hl:#f6c443; --on-hl:#1c1503; --solid:#0f6a41; --shadow:rgba(11,77,50,.2);
+  --xred:#c8102e; --xsnow:#ffffff; --xsnow2:#d3e0f2; --xstring:rgba(150,108,20,.7);
+  --dots:
+    radial-gradient(2px 2px at 12% 18%,#fff 45%,transparent),
+    radial-gradient(1.5px 1.5px at 78% 9%,rgba(255,255,255,.85) 45%,transparent),
+    radial-gradient(1.2px 1.2px at 41% 37%,rgba(255,255,255,.75) 45%,transparent),
+    radial-gradient(2.4px 2.4px at 88% 52%,rgba(255,255,255,.9) 45%,transparent),
+    radial-gradient(1.4px 1.4px at 23% 66%,rgba(255,255,255,.8) 45%,transparent),
+    radial-gradient(1.1px 1.1px at 61% 78%,rgba(255,255,255,.7) 45%,transparent),
+    radial-gradient(1.8px 1.8px at 6% 91%,rgba(255,255,255,.85) 45%,transparent),
+    radial-gradient(1.1px 1.1px at 52% 6%,rgba(255,255,255,.7) 45%,transparent),
+    radial-gradient(1.6px 1.6px at 95% 88%,rgba(255,255,255,.8) 45%,transparent),
+    radial-gradient(1.1px 1.1px at 33% 93%,rgba(255,255,255,.65) 45%,transparent),
+    radial-gradient(2px 2px at 68% 30%,#fff 45%,transparent),
+    radial-gradient(1.2px 1.2px at 3% 48%,rgba(255,255,255,.7) 45%,transparent);
+  color-scheme:light;
+}
+:root.xmas[data-theme=dark]{
+  --paper:#040b1c; --card:#0b1931; --ink:#e7effc; --head:#ffffff; --pen:#7ddca6; --pencil:#a2b2cf;
+  --line:rgba(170,205,255,.22); --edge:rgba(196,222,255,.42); --star:#ffe17a;
+  --nebula:
+    radial-gradient(62vw 54vh at 8% 4%,rgba(24,86,128,.42),transparent 70%),
+    radial-gradient(56vw 58vh at 96% 18%,rgba(72,40,136,.32),transparent 70%),
+    radial-gradient(70vw 60vh at 74% 100%,rgba(8,74,96,.38),transparent 70%),
+    radial-gradient(44vw 44vh at 18% 82%,rgba(128,18,40,.18),transparent 70%);
+  --red:#ff5b5b; --hl:#ffd24a; --on-hl:#11203a; --solid:#0f6b40; --shadow:rgba(0,0,0,.45);
+  --xred:#d0142f; --xsnow:#f4f8ff; --xsnow2:#bfd0ea; --xstring:rgba(255,226,150,.8);
+  color-scheme:dark;
+}
+
+/* ---------- X2. the sky: northern lights by night, a pale winter sky by day ---------- */
+:root.xmas:not([data-theme=dark]) .sky{background:linear-gradient(180deg,#c2d4ee 0%,#d8e4f4 34%,#eaf1fa 70%,#f2f6fc 100%)}
+/* the curtains are painted once by the "xmas aurora" script and laid into the drifting nebula layer */
+:root.xmas[data-theme=dark] .neb{background:var(--xaur,none) 50% 9%/max(112%,1150px) 50% no-repeat,var(--nebula)}
+#xmFront{position:fixed;inset:0;width:100%;height:100%;z-index:100;pointer-events:none;visibility:hidden}
+
+/* ---------- X3. nav: snow on the roof, lights along the gutter, a hat on the logo ---------- */
+.xmas .logo{position:relative}
+.xm-hat{position:absolute;pointer-events:none;z-index:2}
+.xm-hat svg{display:block;width:100%;height:auto;overflow:visible}
+.xmas .logo .xm-hat{left:1.3ch;top:-.78em;width:1.6em;rotate:-14deg}
+.xmas .links a.cta{background:var(--xred)}
+.xmas .links a.cta:hover{background:var(--hl);color:var(--on-hl)}
+.xm-lights{position:fixed;left:0;top:0;width:0;height:36px;pointer-events:none;z-index:49}
+.xm-lights svg{display:block;width:100%;height:100%;overflow:visible}
+.xm-lights .w{fill:none;stroke:#183a2a;stroke-width:1.5;stroke-linecap:round}
+:root.xmas[data-theme=dark] .xm-lights .w{stroke:#3d6a52}
+.xm-lights .s{fill:#264034}
+.xm-lights .h{fill:#fff;opacity:.7}
+.xm-lights .cr .l{fill:#d42532}.xm-lights .cy .l{fill:#e2ac16}.xm-lights .cg .l{fill:#1f9e58}.xm-lights .cb .l{fill:#2286cc}
+/* each bulb's glow is its own small layer, so twinkling only changes opacity */
+.xm-lights i{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;opacity:.92;will-change:opacity;pointer-events:none}
+.xm-lights i.cr{background:radial-gradient(circle,rgba(255,150,150,.95) 0,rgba(255,70,80,.55) 22%,rgba(255,59,59,.16) 48%,rgba(255,59,59,0) 70%)}
+.xm-lights i.cy{background:radial-gradient(circle,rgba(255,240,170,.95) 0,rgba(255,206,60,.55) 22%,rgba(255,204,51,.16) 48%,rgba(255,204,51,0) 70%)}
+.xm-lights i.cg{background:radial-gradient(circle,rgba(170,255,205,.95) 0,rgba(60,225,135,.55) 22%,rgba(54,217,131,.16) 48%,rgba(54,217,131,0) 70%)}
+.xm-lights i.cb{background:radial-gradient(circle,rgba(180,230,255,.95) 0,rgba(80,185,255,.55) 22%,rgba(76,184,255,.16) 48%,rgba(76,184,255,0) 70%)}
+.xm-lights[data-m=tw] i{animation:xl-g var(--t) ease-in-out var(--d) infinite}
+.xm-lights[data-m=ch] i{animation:xl-cg 1.6s linear var(--c) infinite}
+.xm-lights[data-m=al] i.o{animation:xl-ag 1.5s steps(1) infinite}
+.xm-lights[data-m=al] i.e{animation:xl-ag 1.5s steps(1) -.75s infinite}
+.xm-lights[data-m=br] i{animation:xl-g 3.2s ease-in-out infinite}
+.xm-lights[data-m=fl] i{animation:xl-ag .34s steps(1) infinite}
+@keyframes xl-g{0%,100%{opacity:.95}50%{opacity:.1}}
+@keyframes xl-cg{0%,100%{opacity:.05}12%{opacity:1}34%{opacity:.05}}
+@keyframes xl-ag{0%{opacity:1}50%{opacity:.05}}
+
+/* ---------- X4. snow settled on the cards and buttons ---------- */
+.xmas .card,.xmas .timer,.xmas .btn,.xmas .status{position:relative}
+.xm-snow{position:absolute;top:-11px;height:22px;pointer-events:none;z-index:3;overflow:visible;filter:drop-shadow(0 1.5px 1px rgba(8,26,60,.26))}
+:root.xmas[data-theme=dark] .xm-snow{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.45))}
+.xmas .rs,.xmas .co,.xmas .reach{overflow:visible}
+.xmas .rs .rw:last-child{border-radius:0 0 4.5px 4.5px}
+.xmas .co .cover{border-radius:4.5px 0 0 4.5px}
+
+/* ---------- X5. hero: the helix tree, the countdown, gold in the headline ---------- */
+.xmas .orbits{display:none}
+#xmTree{position:absolute;pointer-events:none}
+.xm-treecap{position:absolute;text-align:center;pointer-events:none;line-height:1.25;white-space:nowrap}
+.xm-treecap b{display:block;font:500 .84rem/1.35 var(--mono);color:var(--pen);letter-spacing:-.01em}
+.xm-treecap span{display:block;font:400 1.04rem/1.2 var(--hand);color:var(--pencil)}
+.xm-tree-back .xm-treecap{display:none}
+.xm-treebtn{position:absolute;width:52px;height:52px;border:0;border-radius:50%;background:none;padding:0;z-index:2;cursor:pointer}
+.xm-datebox{display:inline-flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+.xm-days{display:inline-flex;align-items:center;gap:.45rem;font:700 clamp(1.02rem,1.55vw,1.25rem)/1 var(--hand);color:var(--red);rotate:-2deg;white-space:nowrap}
+.xm-days svg{width:1.55em;height:auto;flex:none}
+@media(max-width:620px){.xm-datebox{align-items:flex-start}}
+:root.xmas[data-theme=dark] .now{background:linear-gradient(100deg,#fff 0 36%,#fff2c0 43%,#ffd24a 50%,#fff2c0 57%,#fff 64% 100%) 100% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:xm-shine 8s ease-in-out 3s infinite}
+@keyframes xm-shine{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+.xmas .rrow i b{background:repeating-linear-gradient(-45deg,#fff 0 5px,#ff4d58 5px 10px);box-shadow:0 0 8px rgba(255,255,255,.3)}
+.xmas .fit{stroke:url(#xm-candy) var(--red);stroke-width:4.5;stroke-dasharray:none}
+:root.xmas[data-theme=dark] .pt path{filter:drop-shadow(0 0 4px rgba(255,214,90,.75))}
+.xm-snowman{position:absolute;left:.55rem;bottom:1px;width:36px;pointer-events:none}
+.xm-snowman svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* ---------- X6. candy-cane rulers and gift ribbons ---------- */
+.xmas .ruler{height:16px;border-top:0;position:relative;overflow:hidden;background:#fff;box-shadow:inset 0 -3px 5px rgba(80,0,10,.2)}
+.xmas .ruler::before{content:'';position:absolute;top:0;bottom:0;left:0;width:calc(100% + 34px);background:repeating-linear-gradient(-45deg,#e0222d 0 12px,#fff 12px 24px);animation:xm-candy 2.8s linear infinite}
+.xmas .ruler::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.1) 30%,transparent 55%,rgba(60,0,10,.18) 100%)}
+@keyframes xm-candy{to{transform:translateX(-33.94px)}}
+.xmas .rb.a{background:linear-gradient(180deg,#ffe58a,#f4c13a 45%,#e0a51c);color:#3a2700}
+.xmas .rb::before{content:'';position:absolute;inset:6px 0;border-top:1.5px dashed currentColor;border-bottom:1.5px dashed currentColor;opacity:.32;pointer-events:none}
+.xmas .rb.a::after{content:'';position:absolute;top:0;bottom:0;left:-25%;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65) 50%,transparent);animation:xm-sheen 6.5s ease-in-out infinite;pointer-events:none}
+@keyframes xm-sheen{0%{transform:translateX(0)}60%,100%{transform:translateX(620%)}}
+.xsf{width:1em;height:1em;display:inline-block;vertical-align:-.1em;overflow:visible}
+
+/* ---------- X7. sections ---------- */
+.xmas .sk .core{--bc-acc:#ffd24a}
+.xmas .btn.p{background:var(--xred);border-color:var(--xred)}
+.xmas .btn.p:hover{background:var(--hl);border-color:var(--on-hl);color:var(--on-hl)}
+.xmas .tape{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.95) 0 7px,rgba(214,32,44,.95) 7px 14px);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.xmas .play{background:radial-gradient(circle at 34% 30%,#fff8cf 0,#f6c443 30%,#c08a0c 72%,#7a5404 100%);border-color:#6e4b02;color:#3a2600}
+.xmas .play::before{content:'';position:absolute;left:50%;top:-8px;width:20px;height:9px;translate:-50% 0;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#7a5404,#f9de86 40%,#d9a72a 65%,#7a5404)}
+.xmas .play::after{content:'';position:absolute;left:50%;top:-15px;width:10px;height:9px;translate:-50% 0;border:1.6px solid #c9971f;border-bottom:0;border-radius:7px 7px 0 0}
+.xmas #hm i.on{background:color-mix(in srgb,var(--pen) 30%,transparent)}
+.xmas #hm i.on.h{background:color-mix(in srgb,var(--pen) 62%,transparent)}
+.xmas #hm i.on.a{background:var(--red)}
+.xmas #hm i.on.a:nth-child(3n){background:var(--hl)}
+.xmas #hm i.on.a:nth-child(4n){animation:xm-blink 2.2s ease-in-out infinite}
+.xmas #hm i.on.a:nth-child(4n+1){animation:xm-blink 2.9s ease-in-out -1.1s infinite}
+@keyframes xm-blink{50%{opacity:.35}}
+.xmas .tl-b.on{background:var(--xred)}
+.xmas .globe-btn .open{bottom:30%;right:-1%}
+/* hanging ornaments */
+.xm-orn{position:absolute;right:clamp(.2rem,2vw,1.6rem);top:calc(-1*clamp(3.6rem,8vw,6rem));display:flex;align-items:flex-start;gap:clamp(.7rem,2.2vw,1.6rem);pointer-events:none;z-index:2;--k:1;--s:1}
+.xm-orn .o{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:xo-sw var(--sw) ease-in-out var(--dl) infinite alternate}
+.xm-orn .str{display:block;width:1.2px;height:calc(var(--l)*var(--k)*1px);background:linear-gradient(rgba(0,0,0,0),var(--xstring) 45%)}
+.xm-orn svg{display:block;width:calc(42px*var(--s));height:auto;margin-top:-7px;pointer-events:auto;cursor:pointer;overflow:visible;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}
+.xm-orn .ob-d{width:calc(34px*var(--s))}
+.xm-orn .o.jig{animation:xo-jig 1.5s cubic-bezier(.25,.8,.35,1)}
+@keyframes xo-sw{from{transform:rotate(-4.5deg)}to{transform:rotate(4.5deg)}}
+@keyframes xo-jig{0%{transform:rotate(0)}14%{transform:rotate(17deg)}32%{transform:rotate(-12deg)}50%{transform:rotate(7deg)}68%{transform:rotate(-4deg)}84%{transform:rotate(1.5deg)}100%{transform:rotate(0)}}
+@media(max-width:900px){.xm-orn{--k:.7;--s:.84}}
+@media(max-width:560px){.xm-orn{display:none}}
+/* the Pro plan, wrapped as a present */
+.xmas .plan.pro{isolation:isolate;background-color:#b5121f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.1' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M14 7.5v13M8.4 10.75l11.2 6.5M8.4 17.25l11.2-6.5'/%3E%3Cpath d='M42 35.5v13M36.4 38.75l11.2 6.5M36.4 45.25l11.2-6.5'/%3E%3C/g%3E%3Ccircle cx='42' cy='14' r='1.5' fill='%23fff' fill-opacity='.12'/%3E%3Ccircle cx='14' cy='42' r='1.5' fill='%23fff' fill-opacity='.12'/%3E%3C/svg%3E"),linear-gradient(160deg,#dc2532,#b3121f 52%,#880a15);border-color:#7a0913}
+.xmas .plan.pro::before{content:'';position:absolute;z-index:-1;pointer-events:none;top:0;bottom:0;left:28%;width:24px;background:linear-gradient(90deg,rgba(255,210,110,.45) 0 1px,rgba(70,0,8,.24) 1px calc(100% - 1px),rgba(255,210,110,.45) calc(100% - 1px))}
+.xm-bow{position:absolute;left:calc(28% + 12px);top:-34px;width:92px;translate:-50% 0;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(60,0,0,.35))}
+.xm-bow svg{display:block;width:100%;height:auto;overflow:visible}
+.xmas .badge{z-index:5}
+/* the tip button becomes a bauble */
+.xmas #tip{background:radial-gradient(circle at 34% 30%,#ffb0b0 0,#ec3440 32%,#a10f1b 76%,#5e0610 100%);color:#fff;border-color:#5e0610}
+.xmas #tip::before{content:'';position:absolute;left:50%;top:-9px;width:18px;height:10px;translate:-50% 0;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#7a5404,#f9de86 40%,#d9a72a 65%,#7a5404)}
+
+/* ---------- X8. footer: a snowy night with a cabin, a snowman and a sign ---------- */
+.xmas footer{background-color:#0a1a33;background-image:var(--dots),linear-gradient(180deg,#0d2a4a 0%,#0a1a33 55%,#0c2140 100%);background-size:370px 370px,250px 250px,510px 510px,310px 310px,430px 430px,370px 370px,250px 250px,510px 510px,310px 310px,430px 430px,370px 370px,250px 250px,100% 100%;padding-bottom:calc(1.6rem + clamp(120px,14vw,210px))}
+.xmas .f-logo{position:relative}
+.xmas .f-logo .xm-hat{left:-.07em;top:-.3em;width:.74em;rotate:-14deg}
+.xmas .ld-name{position:relative}
+.xmas .ld-name .xm-hat{left:-.2em;top:-.5em;width:.86em;rotate:-15deg}
+.xm-scene{position:absolute;left:0;right:0;bottom:0;height:clamp(120px,14vw,210px);pointer-events:none;overflow:hidden}
+.xm-scene svg{display:block;width:100%;height:100%}
+.xm-smoke circle{transform-box:fill-box;transform-origin:center;opacity:0;animation:xm-smoke 6s ease-out infinite}
+.xm-smoke circle:nth-child(2){animation-delay:-2s}.xm-smoke circle:nth-child(3){animation-delay:-4s}
+@keyframes xm-smoke{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:.55}100%{opacity:0;transform:translate(16px,-48px) scale(2.3)}}
+.xm-win{animation:xm-flick 3.2s ease-in-out infinite}
+@keyframes xm-flick{0%,100%{opacity:.95}40%{opacity:.78}55%{opacity:1}70%{opacity:.86}}
+.xm-tw circle{animation:xm-blink 1.8s ease-in-out infinite}
+.xm-tw circle:nth-child(3n){animation-delay:-.6s}.xm-tw circle:nth-child(3n+1){animation-delay:-1.2s}
+.xm-wave{transform-box:fill-box;transform-origin:0 100%;animation:xm-wave 3.4s ease-in-out infinite}
+@keyframes xm-wave{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-24deg)}75%{transform:rotate(4deg)}85%{transform:rotate(-18deg)}}
+</style>
 <noscript><style>#loader{display:none}.now,.was svg{clip-path:none!important}</style></noscript>
 </head>
 
 <body>
 
+<!-- Christmas: shared colours and shapes for the Christmas theme (used only while it is on) -->
+<svg class="xm-defs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+ <pattern id="xm-candy" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fff"/><rect width="6" height="12" fill="#e3262f"/></pattern>
+ <linearGradient id="xm-snowg" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" style="stop-color:var(--xsnow,#fff)"/><stop offset="1" style="stop-color:var(--xsnow2,#d3e0f2)"/></linearGradient>
+ <linearGradient id="xm-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5404"/><stop offset=".38" stop-color="#f9de86"/><stop offset=".62" stop-color="#d9a72a"/><stop offset="1" stop-color="#7a5404"/></linearGradient>
+ <radialGradient id="xm-bR" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#ffb8b8"/><stop offset=".28" stop-color="#ef3a44"/><stop offset=".78" stop-color="#a10f1c"/><stop offset="1" stop-color="#5c0610"/></radialGradient>
+ <radialGradient id="xm-bG" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#c2f7d8"/><stop offset=".28" stop-color="#28ad61"/><stop offset=".78" stop-color="#0b5a31"/><stop offset="1" stop-color="#04331b"/></radialGradient>
+ <radialGradient id="xm-bB" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#cfe7ff"/><stop offset=".28" stop-color="#3a8ff0"/><stop offset=".78" stop-color="#143f90"/><stop offset="1" stop-color="#0a2352"/></radialGradient>
+ <radialGradient id="xm-bY" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff8d2"/><stop offset=".28" stop-color="#f5c73d"/><stop offset=".78" stop-color="#b07a06"/><stop offset="1" stop-color="#674300"/></radialGradient>
+ <linearGradient id="xm-hatR" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ff5e5e"/><stop offset=".55" stop-color="#d4182a"/><stop offset="1" stop-color="#8d0a16"/></linearGradient>
+ <linearGradient id="xm-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e0ee"/></linearGradient>
+ <linearGradient id="xm-bowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeaa0"/><stop offset=".5" stop-color="#f1bb2c"/><stop offset="1" stop-color="#a46f07"/></linearGradient>
+ <radialGradient id="xm-sball" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#eef4fd"/><stop offset="1" stop-color="#c3d3ec"/></radialGradient>
+ <symbol id="xm-flake" viewBox="-12 -12 24 24"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><path id="xm-arm" d="M0 0V-10.5M0-6l-3.2-3.2M0-6l3.2-3.2"/><use href="#xm-arm" transform="rotate(60)"/><use href="#xm-arm" transform="rotate(120)"/><use href="#xm-arm" transform="rotate(180)"/><use href="#xm-arm" transform="rotate(240)"/><use href="#xm-arm" transform="rotate(300)"/></g></symbol>
+ <g id="xm-hatg">
+  <path d="M7 42C7.5 26 15.5 11 30 7.5C42.5 4.6 52.6 11.6 57 26.5C53.4 22.6 48.6 20.8 44.6 22.6C40.6 24.6 42.6 33.6 49.6 42Z" fill="url(#xm-hatR)"/>
+  <path d="M44.6 22.6C40.6 24.6 42.6 33.6 49.6 42H43.2C38.6 34 38.8 25.8 44.6 22.6Z" fill="rgba(70,0,10,.22)"/>
+  <path d="M13.5 37C14.5 26 20.5 15.5 30 11.6" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="2.5" y="37" width="52" height="14" rx="7" fill="url(#xm-fur)"/>
+  <path d="M7 41.6c2.8-2.2 5.6-2.2 8.4 0s5.6 2.2 8.4 0 5.6-2.2 8.4 0 5.6 2.2 8.4 0 5.6-2.2 8.4 0" fill="none" stroke="rgba(160,180,212,.6)" stroke-width="1.2"/>
+  <circle cx="57" cy="29.6" r="6.4" fill="url(#xm-fur)"/>
+  <circle cx="55.2" cy="27.6" r="2.1" fill="#fff"/>
+ </g>
+ <g id="xm-snowbody">
+  <ellipse rx="15" ry="2.6" fill="rgba(80,110,160,.28)"/>
+  <circle cy="-13" r="13" fill="url(#xm-sball)"/>
+  <circle cy="-32" r="9.6" fill="url(#xm-sball)"/>
+  <circle cy="-47" r="7.6" fill="url(#xm-sball)"/>
+  <rect x="-9.2" y="-55.6" width="18.4" height="2.6" rx="1.2" fill="#1d1d28"/>
+  <rect x="-6.2" y="-66" width="12.4" height="11" rx="1.4" fill="#1d1d28"/>
+  <rect x="-6.2" y="-58.6" width="12.4" height="2.2" fill="#d3232b"/>
+  <circle cx="-2.6" cy="-48.6" r="1" fill="#1d1d28"/><circle cx="2.6" cy="-48.6" r="1" fill="#1d1d28"/>
+  <path d="M0-46.4l7.6 1.7-7.6 1.3z" fill="#f08a24"/>
+  <g fill="#1d1d28"><circle cx="-3.2" cy="-43.4" r=".6"/><circle cx="-1.1" cy="-42.5" r=".6"/><circle cx="1.1" cy="-42.5" r=".6"/><circle cx="3.2" cy="-43.4" r=".6"/><circle cy="-34.5" r="1.1"/><circle cy="-30" r="1.1"/><circle cy="-25.5" r="1.1"/></g>
+  <path d="M-8.2-40.6q8.2 3.8 16.4 0l.5 3.3q-8.7 4-17.4 0z" fill="#d3232b"/>
+  <path d="M3.6-38.4l3.8 9.2-3.1 1-3.4-8.6z" fill="#b5121f"/>
+ </g>
+ <g id="xm-pine">
+  <rect x="-3.5" y="-11" width="7" height="11" fill="#3b2414"/>
+  <path d="M0-102-9.5-80H-4L-16.5-58H-8L-23-34H-11L-28-10H28L11-34H23L8-58H16.5L4-80H9.5Z" fill="#0c3a29"/>
+  <path d="M0-101.5-9.5-80M0-101.5 9.5-80M-4-80-16.5-58M4-80 16.5-58M-8-58-23-34M8-58 23-34M-11-34-28-10M11-34 28-10" fill="none" stroke="#eef5ff" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="10 5"/>
+ </g>
+</defs>
+</svg>
+
 <!-- loader -->
 <div id="loader" role="status" aria-label="Loading"><div class="ld">
-  <div class="ld-name">classeswithme</div>
+  <div class="ld-name"><span class="xm xm-hat" aria-hidden="true"><svg viewBox="0 0 64 54"><use href="#xm-hatg"/></svg></span>classeswithme</div>
   <svg id="ldl" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8C40 3 70 12 110 7S190 4 230 9s50-3 67-2"/></svg>
   <div class="ld-txt"><span>Opening the notebook</span><span id="lp">0%</span></div>
 </div></div>
 
 <div class="sky" aria-hidden="true"><div class="neb"></div><canvas id="stars"></canvas></div>
+<canvas class="xm" id="xmFront" aria-hidden="true"></canvas>
 <div class="margin" aria-hidden="true"><i id="prog"></i></div>
 
 <!-- nav -->
 <header class="nav">
-  <a class="logo" href="#home" target="_self">./classeswithme</a>
+  <a class="logo" href="#home" target="_self"><span class="xm xm-hat" aria-hidden="true"><svg viewBox="0 0 64 54"><use href="#xm-hatg"/></svg></span>./classeswithme</a>
   <nav class="links" id="links" aria-label="Sections">
     <a target="_self" href="#today">Today</a><a target="_self" href="#projects">Projects</a><a target="_self" href="#case-studies">Case studies</a><a target="_self" href="#courses">Courses</a><a target="_self" href="#videos">365</a><a target="_self" href="#membership">Membership</a><a target="_self" href="#live">Live</a>
     <a class="cta" data-link="youtube" href="https://youtube.com/@classeswithme_1?si=37my6EtoI4w0E1UU"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2 10.5 6l-8 4.8z"/></svg>YouTube</a>
@@ -775,7 +1012,7 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
       <circle class="p1" r="5.5"><animateMotion dur="22s" begin="-6s" repeatCount="indefinite" path="M270 280a130 50 0 1 0 260 0a130 50 0 1 0-260 0"/></circle>
       <circle class="p2" r="7.5"><animateMotion dur="38s" begin="-21s" repeatCount="indefinite" path="M165 280a235 92 0 1 0 470 0a235 92 0 1 0-470 0"/></circle>
       <circle class="p3" r="4.5"><animateMotion dur="60s" begin="-14s" repeatCount="indefinite" path="M50 280a350 138 0 1 0 700 0a350 138 0 1 0-700 0"/></circle>
-    </g></svg></div>
+    </g></svg><canvas class="xm" id="xmTree" aria-hidden="true"></canvas></div>
   <svg id="plot" aria-hidden="true"></svg>
   <div class="wrap">
     <div class="hero-top">
@@ -810,7 +1047,7 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
           <div class="meta"><small>Upload timer, 1st of every month</small><small id="date"></small></div>
         </div>
         <div class="plotpad" id="pad">
-          <span class="ax ay">y</span><span class="ax axx">x</span><div class="fitout" id="fitout" aria-hidden="true"></div>
+          <span class="ax ay">y</span><span class="ax axx">x</span><div class="fitout" id="fitout" aria-hidden="true"></div><span class="xm xm-snowman" aria-hidden="true"><svg viewBox="-22 -68 44 72"><use href="#xm-snowbody"/><path d="M-8.6-33-19.5-40.5M-15.8-38-18-43.6M8.6-33 19.5-41M16-38.6 20.4-43.8" stroke="#5a3a1e" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></span>
         </div>
         <p class="plothint">Tap any empty patch of sky up here to add a star. I'll fit the line through them. <button id="plotClear" hidden>erase mine</button></p>
       </div>
@@ -905,6 +1142,7 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
       <a class="btn" data-link="youtube" href="https://youtube.com/@classeswithme_1?si=37my6EtoI4w0E1UU">Get started</a>
     </div>
     <div class="card plan pro">
+      <span class="xm xm-bow" aria-hidden="true"><svg viewBox="0 0 100 56"><path d="M45 36 33.5 53l5.4-1.2 3.4 3.8L50 38z" fill="url(#xm-bowg)"/><path d="M55 36l11.5 17-5.4-1.2-3.4 3.8L50 38z" fill="url(#xm-bowg)"/><path d="M48 31C38 12 14 6 9 18c-4 10 6 20 21 19 8-.5 14-3 18-6z" fill="url(#xm-bowg)"/><path d="M52 31C62 12 86 6 91 18c4 10-6 20-21 19-8-.5-14-3-18-6z" fill="url(#xm-bowg)"/><path d="M46 30.5C38 18.5 22 14.5 17.5 20.5c-3 4 1 10 9 11 8 .8 13.5-.3 19.5-1z" fill="rgba(120,70,0,.3)"/><path d="M54 30.5c8-12 24-16 28.5-10 3 4-1 10-9 11-8 .8-13.5-.3-19.5-1z" fill="rgba(120,70,0,.3)"/><rect x="42" y="25" width="16" height="14" rx="5" fill="url(#xm-bowg)"/><path d="M44.5 28.5c3-1.4 8-1.4 11 0" stroke="rgba(255,255,255,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M13.5 15.5c4.5-5 12.5-5 20 .5M66.5 16c7.5-5.5 15.5-5.5 20-.5" stroke="rgba(255,255,255,.5)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span>
       <span class="badge" data-draw><span id="price">₹60/- only</span><svg class="ink" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M100 8C150 5 193 20 191 42C189 64 140 75 95 74C48 73 8 62 9 38C10 16 55 6 112 9"/></svg></span>
       <span class="f">pro.plan<span class="best">best value</span></span><h3>Pro Member</h3><p>The highest-quality projects, every difficulty</p>
       <div class="price">Membership</div>
@@ -951,13 +1189,81 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
 
 <div class="ruler" aria-hidden="true" style="position:relative;z-index:2;margin-top:2rem"></div>
 <footer style="margin-top:0"><div class="wrap">
-  <div class="f-logo">classeswithme</div>
+  <div class="f-logo"><span class="xm xm-hat" aria-hidden="true"><svg viewBox="0 0 64 54"><use href="#xm-hatg"/></svg></span>classeswithme</div>
   <div class="f-mid">
     <div><p>Building the future of data analytics education, one project at a time.</p><p class="f-bye">Class dismissed. See you tomorrow!</p></div>
     <div class="f-links"><a data-link="youtube" href="https://youtube.com/@classeswithme_1?si=37my6EtoI4w0E1UU">YouTube</a><a data-link="linkedin" href="https://www.linkedin.com/in/shubham-sarkar/">LinkedIn</a><a data-link="email" href="mailto:classeswithme@gmail.com">Email</a><a data-link="telegram" href="https://t.me/classeswithme_youtube">Telegram</a></div>
   </div>
   <div class="f-end"><span>© 2026 classeswithme. All projects crafted with passion.</span><span>Version 0.01<span>CWM.DA.001</span></span></div>
-</div></footer>
+</div><div class="xm xm-scene" aria-hidden="true"><svg viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" focusable="false">
+ <defs>
+  <linearGradient id="xm-h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d8ee"/><stop offset="1" stop-color="#96aed5"/></linearGradient>
+  <linearGradient id="xm-h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7faff"/><stop offset="1" stop-color="#d2dff2"/></linearGradient>
+  <radialGradient id="xm-wl"><stop offset="0" stop-color="#ffcf73" stop-opacity=".8"/><stop offset="1" stop-color="#ffcf73" stop-opacity="0"/></radialGradient>
+ </defs>
+ <path d="M0 150C160 116 320 128 470 140S780 108 980 128 1320 100 1600 134V220H0Z" fill="#9db4d8" opacity=".2"/>
+ <path d="M90 142l-10 22h20zM150 134l-12 28h24zM300 136l-9 20h18zM1030 124l-11 26h22zM1110 120l-9 22h18zM1400 114l-12 28h24zM1480 122l-9 22h18z" fill="#8aa4cd" opacity=".26"/>
+ <path d="M0 176C200 146 410 158 610 168S990 142 1200 158 1470 150 1600 160V220H0Z" fill="url(#xm-h1)"/>
+ <g opacity=".92">
+  <use href="#xm-pine" transform="translate(120 168) scale(.55)"/>
+  <use href="#xm-pine" transform="translate(232 161) scale(.68)"/>
+  <use href="#xm-pine" transform="translate(470 167) scale(.5)"/>
+  <use href="#xm-pine" transform="translate(1085 155) scale(.6)"/>
+  <use href="#xm-pine" transform="translate(1318 160) scale(.72)"/>
+  <use href="#xm-pine" transform="translate(1528 162) scale(.55)"/>
+ </g>
+ <!-- a cabin with warm windows and a wreath on the door -->
+ <g transform="translate(-36 0)">
+ <ellipse class="xm-win" cx="595" cy="179" rx="36" ry="7" fill="url(#xm-wl)"/>
+ <ellipse class="xm-win" cx="657" cy="179" rx="36" ry="7" fill="url(#xm-wl)"/>
+ <rect x="650" y="96" width="14" height="30" fill="#7a3e22"/>
+ <path d="M647.5 98c1.6-5.6 17.4-5.6 19 0z" fill="#f4f8ff"/>
+ <g class="xm-smoke" fill="#dde6f4"><circle cx="657" cy="88" r="5"/><circle cx="657" cy="88" r="5"/><circle cx="657" cy="88" r="5"/></g>
+ <rect x="572" y="128" width="108" height="46" fill="#6a3a20"/>
+ <path d="M572 137.5h108M572 147h108M572 156.5h108M572 166h108" stroke="#4e2914" stroke-width="1.3"/>
+ <path d="M558 135 626 92l68 43z" fill="#3a2015"/>
+ <path d="M552 135.5 626 87.5l74 48c-1.6 2.6-4.4 3-6.6 1.6-.4 3-2.8 4.4-5 3.2-1 2-3.6 2.4-5.2.8L626 98.2 569.8 137.6c-1.4 1.8-4.2 1.6-5.2-.6-2.2 1.4-4.8.4-5.4-2-2.2 1.4-5.6.8-7.2-1.5z" fill="#f4f8ff"/>
+ <g class="xm-win"><rect x="584" y="142" width="22" height="17" rx="1.5" fill="#ffcf6a"/><rect x="646" y="142" width="22" height="17" rx="1.5" fill="#ffcf6a"/></g>
+ <path d="M595 142v17M584 150.5h22M657 142v17M646 150.5h22" stroke="#4e2914" stroke-width="1.6"/>
+ <path d="M582.5 141h25M644.5 141h25" stroke="#f4f8ff" stroke-width="2.6" stroke-linecap="round"/>
+ <rect x="616" y="144" width="20" height="30" rx="2" fill="#47220f"/>
+ <circle cx="626" cy="154" r="5.4" fill="none" stroke="#1f7a44" stroke-width="2.8"/>
+ <path d="M623.4 149.4l2.6 1.4 2.6-1.4-.6 2.6h-4z" fill="#d3232b"/>
+ <circle cx="632.6" cy="160" r="1.1" fill="#e2b552"/>
+ </g>
+ <!-- a lit tree beside the cabin -->
+ <g transform="translate(-36 0)">
+ <use href="#xm-pine" transform="translate(742 170) scale(.64)"/>
+ <g class="xm-tw"><circle cx="742" cy="117" r="1.9" fill="#ffd24a"/><circle cx="735" cy="128" r="1.9" fill="#ff4d5a"/><circle cx="749" cy="131" r="1.9" fill="#4cb8ff"/><circle cx="731" cy="142" r="1.9" fill="#ffd24a"/><circle cx="753" cy="146" r="1.9" fill="#ff4d5a"/><circle cx="740" cy="151" r="1.9" fill="#36d983"/><circle cx="727" cy="158" r="1.9" fill="#4cb8ff"/><circle cx="757" cy="159" r="1.9" fill="#ffd24a"/><circle cx="745" cy="162" r="1.9" fill="#ff4d5a"/></g>
+ <path d="M742 98.5l2.1 4.4 4.8.6-3.5 3.3.9 4.8-4.3-2.3-4.3 2.3.9-4.8-3.5-3.3 4.8-.6z" fill="#ffd24a"/>
+ </g>
+ <!-- the front field of snow -->
+ <path d="M0 196C260 178 520 192 800 186S1320 176 1600 192V220H0Z" fill="url(#xm-h2)"/>
+ <g fill="rgba(110,140,190,.36)"><ellipse cx="600" cy="186.0" rx="2.6" ry="1.2"/><ellipse cx="616" cy="190.3" rx="2.6" ry="1.2"/><ellipse cx="632" cy="187.9" rx="2.6" ry="1.2"/><ellipse cx="648" cy="192.2" rx="2.6" ry="1.2"/><ellipse cx="664" cy="189.8" rx="2.6" ry="1.2"/><ellipse cx="680" cy="194.2" rx="2.6" ry="1.2"/><ellipse cx="696" cy="191.7" rx="2.6" ry="1.2"/><ellipse cx="712" cy="196.1" rx="2.6" ry="1.2"/><ellipse cx="728" cy="193.6" rx="2.6" ry="1.2"/><ellipse cx="744" cy="198.0" rx="2.6" ry="1.2"/><ellipse cx="760" cy="195.5" rx="2.6" ry="1.2"/><ellipse cx="776" cy="199.8" rx="2.6" ry="1.2"/></g>
+ <use href="#xm-pine" transform="translate(70 199) scale(1.1)"/>
+ <use href="#xm-pine" transform="translate(175 195) scale(.78)"/>
+ <use href="#xm-pine" transform="translate(300 193) scale(1.25)"/>
+ <use href="#xm-pine" transform="translate(430 193) scale(.85)"/>
+ <use href="#xm-pine" transform="translate(1160 187) scale(.95)"/>
+ <use href="#xm-pine" transform="translate(1255 186) scale(1.3)"/>
+ <use href="#xm-pine" transform="translate(1372 189) scale(.82)"/>
+ <use href="#xm-pine" transform="translate(1468 192) scale(1.18)"/>
+ <use href="#xm-pine" transform="translate(1560 196) scale(.88)"/>
+ <!-- a snowman who waves now and then -->
+ <g transform="translate(792 197) scale(1.08)">
+  <use href="#xm-snowbody"/>
+  <path d="M-8.6-33-19.5-40.5M-15.8-38-18-43.6" stroke="#5a3a1e" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+  <path class="xm-wave" d="M8.6-33 19.5-41M16-38.6 20.4-43.8" stroke="#5a3a1e" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+ </g>
+ <!-- a wooden sign -->
+ <g transform="translate(-88 0)">
+ <rect x="1000" y="152" width="8" height="44" rx="1.5" fill="#5e3519"/>
+ <rect x="934" y="123" width="140" height="33" rx="4" fill="#7b4a26" stroke="#55301a" stroke-width="2"/>
+ <path d="M936 130h136M936 139.5h136M936 149h136" stroke="#6a3d1f" stroke-width="1"/>
+ <g fill="#f4f8ff"><rect x="931" y="120" width="146" height="6.5" rx="3.2"/><ellipse cx="941" cy="120.5" rx="9" ry="3.6"/><ellipse cx="958" cy="119.4" rx="10" ry="4.2"/><ellipse cx="978" cy="120.2" rx="9" ry="3.4"/><ellipse cx="997" cy="119" rx="11" ry="4.4"/><ellipse cx="1019" cy="120.2" rx="9" ry="3.5"/><ellipse cx="1039" cy="119.2" rx="10" ry="4.2"/><ellipse cx="1059" cy="120.3" rx="9" ry="3.4"/><ellipse cx="1072" cy="121" rx="6" ry="3"/><circle cx="952" cy="127.6" r="1.8"/><circle cx="1011" cy="128" r="2.1"/><circle cx="1048" cy="127.4" r="1.6"/></g>
+ <text x="1004" y="147" text-anchor="middle" font-family="Kalam,'Bradley Hand','Segoe Print',cursive" font-weight="700" font-size="17" fill="#fff1c9">Merry Christmas!</text>
+ </g>
+</svg></div></footer>
 
 <button id="tip" aria-label="Get a data tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg></button>
 <div id="note" role="status" aria-live="polite"></div>
@@ -1003,6 +1309,7 @@ const PLAY='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|\/live\/|\/shorts\/|\/embed\/|[?&]v=)([\w-]{11})/);return m?m[1]:''};
 const go=()=>{document.body.classList.add('ready');document.dispatchEvent(new Event('cwm-go'))};
 const whenGo=fn=>document.body.classList.contains('ready')?fn():document.addEventListener('cwm-go',fn,{once:true});
+const XM={on:document.documentElement.classList.contains('xmas')};   // the Christmas theme ("christmas" in the EDIT ZONE)
 
 // ---- if the EDIT ZONE has a typo, say so instead of showing a broken page
 let OK=true;try{OK=typeof SITE==='object'&&!!SITE.today}catch(e){OK=false}
@@ -1023,15 +1330,17 @@ for(let i=0;i<460;i++){const band=i%10<3,big=!band&&R()<.065;let px=R(),py=R();
 const theme=()=>{dark=document.documentElement.dataset.theme==='dark';pal=dark?['#ffffff','#cfe0ff','#ffe9a8','#cbbaff']:['#1a3bd6','#4f68e6','#7a3fe0','#1a3bd6'];al=dark?1:.6};
 const size=()=>{d=Math.min(devicePixelRatio||1,2);const w=cv.clientWidth,h=cv.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;cv.width=Math.round(W*d);cv.height=Math.round(H*d)};
 function draw(t){x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
- const n=Math.max(90,Math.min(POOL.length,Math.round(W*H/3900))),sy=RM?0:scrollY,HH=H+60;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
+ const n=XM.on&&!dark?0:Math.max(90,Math.min(POOL.length,Math.round(W*H/3900))),sy=RM?0:scrollY,HH=H+60;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
  for(let i=0;i<n;i++){const s=POOL[i],px=s.x*W+mx*s.d*240,py=(((s.y*HH-sy*s.d)%HH)+HH)%HH-30+my*s.d*240,k=s.a*al*(RM?.9:.6+.4*Math.sin(t*.001*s.s+s.p));
   x.fillStyle=pal[s.c];x.globalAlpha=k;
   if(s.r<.8)x.fillRect(px,py,s.r*2,s.r*2);else{x.beginPath();x.arc(px,py,s.r,0,6.283);x.fill()}
   if(s.big){x.globalAlpha=k*.15;x.beginPath();x.arc(px,py,s.r*4.5,0,6.283);x.fill();x.globalAlpha=k*.7;x.fillRect(px-s.r*4.5,py-.4,s.r*9,.8);x.fillRect(px-.4,py-s.r*4.5,.8,s.r*9)}}
- if(dark&&!RM){if(!sh&&t>nextSh){const dir=R()<.5?1:-1;sh={x:W*(.15+R()*.7),y:H*(.04+R()*.3),vx:dir*(520+R()*260),vy:230+R()*150,l:0,m:.75+R()*.35,t0:t};nextSh=t+5000+R()*8000}
+ if(dark&&!RM){if(!sh&&t>nextSh){const dir=R()<.5?1:-1;sh={x:W*(.15+R()*.7),y:H*(.04+R()*.3),vx:dir*(520+R()*260),vy:230+R()*150,l:0,m:.75+R()*.35,t0:t};nextSh=t+(XM.on?15000:5000)+R()*8000}
   if(sh){const e=(t-sh.t0)/1000;if(e>sh.m)sh=null;else{const hx=sh.x+sh.vx*e,hy=sh.y+sh.vy*e,q=Math.sin(Math.PI*e/sh.m),g=x.createLinearGradient(hx,hy,hx-sh.vx*.16,hy-sh.vy*.16);
    g.addColorStop(0,'rgba(255,255,255,'+(.95*q).toFixed(3)+')');g.addColorStop(1,'rgba(255,255,255,0)');x.globalAlpha=1;x.strokeStyle=g;x.lineWidth=1.7;x.lineCap='round';x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-sh.vx*.16,hy-sh.vy*.16);x.stroke()}}}
- x.globalAlpha=1}
+ x.globalAlpha=1;
+ if(XM.sky){XM.sky(x,t,W,H,dark,mx,my);x.globalAlpha=1;x.globalCompositeOperation='source-over'}}
+XM.skyDraw=draw;
 theme();size();
 new MutationObserver(()=>{theme();if(RM)draw(0)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 addEventListener('resize',()=>{size();if(RM)draw(0)});
@@ -1135,7 +1444,7 @@ run('live',()=>{const mins=s=>{const a=String(s).split(':').map(Number);return a
   upd();setInterval(upd,20000)});
 
 // ---- Rocket Glider: collect the 5 tools, dodge data errors, answer the quiz
-run('game',()=>{const cv=$('#life'),x=cv.getContext('2d'),W=200,H=100,RK=['ff........','fffbbbb...','.bbybbbbn.','.bbybbbbnn','.bbybbbbn.','fffbbbb...','ff........'];
+run('game',()=>{const cv=$('#life'),x=cv.getContext('2d'),W=200,H=100,RK=XM.on?['....RRw...','...wFw....','.ss.RR...g','sssRRRRbgg','bbbbbbbbbg','.bbbbbbbb.','.ggggggggg']:['ff........','fffbbbb...','.bbybbbbn.','.bbybbbbnn','.bbybbbbn.','fffbbbb...','ff........'],XC={R:'#ef3340',w:'#ffffff',F:'#f6c9a8',s:'#a06a34'};   // at Christmas the rocket is Santa's sleigh
 const F={S:'111100111001111',Q:'111101101111001',L:'100100100100111',P:'111101111100100',Y:'101101111010010',X:'101101010101101',B:'110101110101110',I:'111010010010111',N:'110101101101101',U:'101101101101111',R:'110101110101101',E:'111100110100111',A:'010101111101101',F:'111100110100100','#':'101111101111101','0':'111101101101111','÷':'010000111000010','∑':'111100010100111'};
 const TOOLS=[['SQL','#2f6bff'],['PY','#d99a00'],['XL','#1f9d4d'],['BI','#8a4be8'],['∑','#0aa3a3']],BAD=['NULL','NAN','#REF','÷0'];
 const QB={
@@ -1175,15 +1484,15 @@ function tick(){if(!vis||document.hidden)return;const sp=Math.min(2.2,1.1+sc*.02
  else if(st===0)y=40+Math.sin(Date.now()/300)*5;
  x.clearRect(0,0,W,H);
  // stars drifting past, and a bar chart on the horizon
- const tn=Date.now();x.fillStyle=ink;GS.forEach(s=>{x.globalAlpha=s.a*(.55+.45*Math.sin(tn/s.t+s.p));x.fillRect((((s.x-off*s.d)%W)+W)%W|0,s.y,1,1)});
+ const tn=Date.now();x.fillStyle=ink;GS.forEach(s=>{x.globalAlpha=s.a*(.55+.45*Math.sin(tn/s.t+s.p));x.fillRect((((s.x-off*s.d)%W)+W)%W|0,XM.on?((s.y+tn*.0035*(.3+s.d))%(H-22))|0:s.y,1,1)});
  const sh=off*.25,bi=Math.floor(sh/16);x.fillStyle=pen;
- for(let k=0;k<15;k++){const px=Math.round(k*16-sh%16),r=(k+bi)*7919%11,hh=7+r*2;x.globalAlpha=.16;x.fillRect(px,H-hh,12,hh);x.globalAlpha=.6;x.fillRect(px,H-hh,12,1)}
+ for(let k=0;k<15;k++){const px=Math.round(k*16-sh%16),r=(k+bi)*7919%11,hh=7+r*2;x.globalAlpha=.16;x.fillRect(px,H-hh,12,hh);x.globalAlpha=.6;x.fillRect(px,H-hh,12,1);if(XM.on){x.fillStyle='#fff';x.globalAlpha=.85;x.fillRect(px,H-hh-1,12,2);x.fillRect(px+2+(r%3)*3,H-hh+1,2,1);x.fillStyle=pen}}
  x.globalAlpha=.7;x.fillStyle=ink;x.fillRect(0,H-1,W,1);
  const TC=[hl,pen,red];trail.forEach(t=>{x.globalAlpha=t.a;x.fillStyle=TC[t.c];x.fillRect(t.x|0,t.y|0,1,1)});x.globalAlpha=1;
  items.forEach(i=>{x.fillStyle=i.c;x.fillRect(i.x|0,i.y|0,i.w,i.h);if(i.bad){x.fillStyle=ink;x.fillRect(i.x|0,i.y|0,1,1);x.fillRect((i.x+i.w-1)|0,(i.y+i.h-1)|0,1,1)}txt(i.t,(i.x+2)|0,(i.y+2)|0,'#fff')});
  const bd=st===2?'#dc2626':pen,fy=y|0;
- x.fillStyle=Math.random()<.5?hl:red;x.fillRect(28,fy+2,2,3);x.globalAlpha=.7;x.fillStyle=red;x.fillRect(26-(Math.random()*2|0),fy+3,2,1);x.globalAlpha=1;
- RK.forEach((r,ry)=>{for(let rx=0;rx<10;rx++){const ch=r[rx];if(ch==='.')continue;x.fillStyle=ch==='b'?bd:ch==='f'?red:hl;x.fillRect(30+rx,fy+ry,1,1)}});
+ if(XM.on){x.fillStyle=Math.random()<.5?hl:'#fff';x.fillRect(28-(Math.random()*3|0),fy+4+(Math.random()*3|0),1,1)}else{x.fillStyle=Math.random()<.5?hl:red;x.fillRect(28,fy+2,2,3);x.globalAlpha=.7;x.fillStyle=red;x.fillRect(26-(Math.random()*2|0),fy+3,2,1);x.globalAlpha=1}
+ RK.forEach((r,ry)=>{for(let rx=0;rx<10;rx++){const ch=r[rx];if(ch==='.')continue;x.fillStyle=XM.on?(XC[ch]||(ch==='b'?(st===2?'#7d8594':'#c4122f'):hl)):(ch==='b'?bd:ch==='f'?red:hl);x.fillRect(30+rx,fy+ry,1,1)}});
  $('#score').textContent='Score '+sc+'   '+heart()+'   Best '+best}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});flap()});
 cv.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
@@ -1204,7 +1513,7 @@ const cdf=u=>{let s=0;for(let z=-4;z<u;z+=.01)s+=f(z)*.01;return s/Math.sqrt(2*M
 requestAnimationFrame(draw)});
 
 // ---- ribbons
-run('ribbons',()=>{const rib=(id,arr)=>{$(id).innerHTML=Array(2).fill(arr.map((a,k)=>'<span class="it"><span class="w'+(k%2?' o':'')+'">'+a[0]+'</span><span class="c">'+a[1]+'</span></span><span class="st">'+(k%2?'×':'+')+'</span>').join('')).join('')};
+run('ribbons',()=>{const XFLAKE='<svg class="xsf" viewBox="0 0 24 24" aria-hidden="true"><use href="#xm-flake"/></svg>',XSTAR='<svg class="xsf" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.6 7.4h7.8l-6.3 4.6 2.4 7.5L12 16.7l-6.5 4.6 2.4-7.5-6.3-4.6h7.8z" fill="currentColor"/></svg>',rib=(id,arr)=>{$(id).innerHTML=Array(2).fill(arr.map((a,k)=>'<span class="it"><span class="w'+(k%2?' o':'')+'">'+a[0]+'</span><span class="c">'+a[1]+'</span></span><span class="st">'+(XM.on?(k%2?XSTAR:XFLAKE):(k%2?'×':'+'))+'</span>').join('')).join('')};
 rib('#tk',[['Excel','=XLOOKUP()'],['Light GBM','.fit()'],['Statistics','μ · σ · p&lt;0.05'],['DAX','CALCULATE()'],['Pie Charts','plt.pie()'],['SQL','GROUP BY'],['Power BI','.pbix'],['Python','df.groupby()']]);
 rib('#tk2',[['Pivot Tables','Σ values'],['Regression','ŷ = βx + ε'],['Deep Learning','layers.Dense()'],['Time Intelligence','DATESYTD()'],['Probability','P(A|B)'],['Window Functions','OVER()'],['PostgreSQL','WITH cte AS'],['Machine Learning','.fit()']])});
 
@@ -1305,6 +1614,8 @@ const DOT=new Float32Array(dl),ND=DOT.length/3;
 
 const TH={dark:{glow:'96,126,255',ga:.5,s0:'#2437a6',s1:'#101b60',s2:'#070c30',dot:'#b9c8ff',arc:'255,228,92',head:'#fff',home:'#ff6b5e',core:'#ffe45c',txt:'#f3f6ff',halo:'rgba(6,10,34,.82)',rim:'rgba(143,167,255,.55)'},
  light:{glow:'26,59,214',ga:.26,s0:'#ffffff',s1:'#eef1ff',s2:'#cdd6ff',dot:'#1a3bd6',arc:'220,47,38',head:'#1a3bd6',home:'#dc2f26',core:'#ffe85a',txt:'#151f63',halo:'rgba(255,255,255,.88)',rim:'rgba(26,59,214,.5)'}};
+if(XM.on){TH.dark={glow:'130,180,255',ga:.36,s0:'#2b5aa6',s1:'#143066',s2:'#08183a',dot:'#eaf2ff',arc:'255,214,90',head:'#fff',home:'#ff5b5b',core:'#ffd24a',txt:'#f3f6ff',halo:'rgba(4,11,28,.85)',rim:'rgba(200,225,255,.5)'};
+ TH.light={glow:'15,106,65',ga:.16,s0:'#ffffff',s1:'#e6f1ff',s2:'#bcd2f0',dot:'#0f6a41',arc:'211,35,43',head:'#0f6a41',home:'#d3232b',core:'#f6c443',txt:'#13223a',halo:'rgba(255,255,255,.9)',rim:'rgba(15,106,65,.45)'}}   // Christmas colours for the globe
 let C=TH.dark;const theme=()=>{C=TH[document.documentElement.dataset.theme==='dark'?'dark':'light']};
 
 // view: centre longitude (ry) and latitude (rx) in radians, drag momentum, the animation clock, and what is on the globe right now
@@ -1336,8 +1647,43 @@ function step(dt){
  // keep about 50 lines in the air in the big view and 36 in the page (change these two numbers for more or fewer)
  if(P.length&&T>=next&&arcs.length<(open?50:36)){const a=mkArc(pick());if(a)arcs.push(a);next=T+(open?85:125)*(.7+rnd()*.6)}}
 
+// Christmas: the globe sits in a snow globe on a wooden base. Spin it and the snow swirls.
+const SG={make(v){const n=v.big?130:72,a=[];for(let i=0;i<n;i++){const r=Math.sqrt(rnd())*.88,an=rnd()*TAU;a.push({u:Math.cos(an)*r,w:Math.sin(an)*r,s:.6+rnd()*1.1,f:.00005+rnd()*.00006,p:rnd()*TAU,b:rnd()<.42,vu:0,vw:0})}v.fl=a},
+ step(v){if(!v.fl)SG.make(v);const dt=Math.min(50,T-(v.lt==null?T:v.lt));v.lt=T;if(!dt)return;
+  const sw=Math.min(3,(Math.abs(vy)+Math.abs(vx))*1100+(drag?1.6:0)),kk=Math.min(1,dt*.004);
+  for(const f of v.fl){f.vu+=(-f.w*sw*.0007-f.vu)*kk;f.vw+=(f.u*sw*.0007-sw*.00022-f.vw)*kk;
+   f.u+=(f.vu+Math.sin(T*.0011+f.p)*.000012)*dt;f.w+=(f.vw+f.f)*dt;const q=f.u*f.u+f.w*f.w;
+   if(f.w>.56&&sw<.15){f.u=(rnd()-.5)*1.2;f.w=-.55-rnd()*.25}
+   else if(q>.8){const m=.89/Math.sqrt(q);f.u*=m;f.w*=m;f.vu*=-.3;f.vw*=-.3}}},
+ snow(v,o,G,back){const x=v.x;x.fillStyle=C===TH.dark?'#ffffff':'#8fa5cf';
+  for(const f of v.fl){if(f.b!==back)continue;x.globalAlpha=back?.45:.9;x.beginPath();x.arc(o+f.u*G,o+f.w*G,f.s*G*(v.big?.011:.0125),0,TAU);x.fill()}x.globalAlpha=1},
+ back(v,o,R){const x=v.x,G=R*1.24,dark=C===TH.dark;SG.step(v);
+  const g=x.createRadialGradient(o-G*.3,o-G*.35,G*.1,o,o,G);g.addColorStop(0,dark?'rgba(170,205,255,.05)':'rgba(255,255,255,.4)');g.addColorStop(1,dark?'rgba(170,205,255,.17)':'rgba(190,212,245,.5)');
+  x.fillStyle=g;x.beginPath();x.arc(o,o,G,0,TAU);x.fill();SG.snow(v,o,G,true)},
+ front(v,o,R){const x=v.x,G=R*1.24,dark=C===TH.dark;SG.snow(v,o,G,false);
+  // the snow that has settled at the bottom
+  let g=x.createLinearGradient(0,o+G*.55,0,o+G);g.addColorStop(0,dark?'#f4f8ff':'#ffffff');g.addColorStop(1,dark?'#b9cbe6':'#d3e0f2');
+  const py=o+G*.6,hw=G*.8;x.fillStyle=g;x.beginPath();x.moveTo(o-hw,py);for(let i=1;i<=8;i++){const xx=o-hw+hw*2*i/8;x.quadraticCurveTo(xx-hw/8,py-G*(i%2?.05:.02),xx,py)}x.arc(o,o,G*.995,.6435,Math.PI-.6435);x.closePath();x.fill();
+  // the glass, and the light on it
+  x.lineCap='round';x.strokeStyle=dark?'rgba(215,232,255,.5)':'rgba(15,77,50,.38)';x.lineWidth=1.4;x.beginPath();x.arc(o,o,G,0,TAU);x.stroke();
+  g=x.createLinearGradient(o-G,o-G,o-G*.2,o-G*.2);g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');x.strokeStyle=g;
+  x.lineWidth=G*.05;x.beginPath();x.arc(o,o,G*.87,Math.PI*1.07,Math.PI*1.36);x.stroke();
+  x.lineWidth=G*.024;x.beginPath();x.arc(o,o,G*.87,Math.PI*1.41,Math.PI*1.49);x.stroke();
+  x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=G*.03;x.beginPath();x.arc(o,o,G*.9,Math.PI*.1,Math.PI*.3);x.stroke();
+  // the wooden base, two gold bands and a small plaque
+  const bt=o+G*.8,bb=o+G*1.36,tw=G*.68,bw=G*.93,rr=G*.06,X=y=>o-(tw+(bw-tw)*(y-bt)/(bb-bt));
+  x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(o,bb+1,bw*1.04,G*.05,0,0,TAU);x.fill();
+  g=x.createLinearGradient(o-bw,0,o+bw,0);g.addColorStop(0,'#3b1a08');g.addColorStop(.28,'#7a3e1a');g.addColorStop(.5,'#96532a');g.addColorStop(1,'#3b1a08');
+  x.fillStyle=g;x.beginPath();x.moveTo(o-tw,bt);x.lineTo(o+tw,bt);x.lineTo(o+bw,bb-rr);x.quadraticCurveTo(o+bw,bb,o+bw-rr,bb);x.lineTo(o-bw+rr,bb);x.quadraticCurveTo(o-bw,bb,o-bw,bb-rr);x.closePath();x.fill();
+  g=x.createLinearGradient(o-bw,0,o+bw,0);g.addColorStop(0,'#7a5404');g.addColorStop(.35,'#f9de86');g.addColorStop(.6,'#d9a72a');g.addColorStop(1,'#7a5404');x.fillStyle=g;
+  const band=(y1,y2)=>{x.beginPath();x.moveTo(X(y1),y1);x.lineTo(2*o-X(y1),y1);x.lineTo(2*o-X(y2),y2);x.lineTo(X(y2),y2);x.closePath();x.fill()};
+  band(bt,bt+G*.065);band(bb-G*.1,bb-G*.065);
+  const pw=G*.74,ph=G*.17,px=o-pw/2,pq=(bt+bb)/2-ph/2+G*.01;x.beginPath();if(x.roundRect)x.roundRect(px,pq,pw,ph,ph*.25);else x.rect(px,pq,pw,ph);x.fill();
+  x.fillStyle='#4a3000';x.font='700 '+Math.max(8,G*.078).toFixed(1)+'px "IBM Plex Mono", ui-monospace, monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('classeswithme',o,pq+ph/2+.5);x.globalAlpha=1}};
+
 function paint(v){const x=v.x,S=v.S,R=v.R,o=S/2,big=v.big,cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),lw=big?1.7:1.25;
  x.setTransform(v.d,0,0,v.d,0,0);x.clearRect(0,0,S,S);
+ if(XM.on){x.setTransform(v.d,0,0,v.d,0,-v.sh*v.d);SG.back(v,o,R)}   // Christmas: room for the base
  // glow round the edge, then the ball itself
  let g=x.createRadialGradient(o,o,R*.86,o,o,R*1.28);g.addColorStop(0,'rgba('+C.glow+','+C.ga+')');g.addColorStop(.4,'rgba('+C.glow+','+(C.ga*.3).toFixed(3)+')');g.addColorStop(1,'rgba('+C.glow+',0)');
  x.fillStyle=g;x.beginPath();x.arc(o,o,R*1.28,0,TAU);x.fill();
@@ -1386,9 +1732,10 @@ function paint(v){const x=v.x,S=v.S,R=v.R,o=S/2,big=v.big,cy=Math.cos(ry),sy=Mat
  if(hz>.03){
   if(!RM)for(let k=0;k<2;k++){const ph=(T/1700+k*.5)%1;x.strokeStyle=C.home;x.globalAlpha=(1-ph)*.85;x.lineWidth=lw;x.beginPath();x.arc(hpx,hpy,R*(.02+.085*ph),0,TAU);x.stroke()}
   x.globalAlpha=1;x.fillStyle=C.core;x.strokeStyle=C.home;x.lineWidth=big?2.5:2;x.beginPath();x.arc(hpx,hpy,R*.016+2.2,0,TAU);x.fill();x.stroke();
-  x.font=fH;x.textAlign=hleft?'right':'left';x.lineWidth=4;x.strokeStyle=C.halo;x.fillStyle=C.txt;x.strokeText(homeFull,htx,hty);x.fillText(homeFull,htx,hty)}}
+  x.font=fH;x.textAlign=hleft?'right':'left';x.lineWidth=4;x.strokeStyle=C.halo;x.fillStyle=C.txt;x.strokeText(homeFull,htx,hty);x.fillText(homeFull,htx,hty)}
+ if(XM.on)SG.front(v,o,R)}
 
-const fit=v=>{const s=v.cv.clientWidth;if(!s)return false;const d=Math.min(devicePixelRatio||1,2);if(v.S!==s||v.d!==d){v.S=s;v.d=d;v.cv.width=v.cv.height=Math.round(s*d);v.R=s*.39}return true};
+const fit=v=>{const s=v.cv.clientWidth;if(!s)return false;const d=Math.min(devicePixelRatio||1,2);if(v.S!==s||v.d!==d){v.S=s;v.d=d;v.cv.width=v.cv.height=Math.round(s*d);v.R=s*(XM.on?.33:.39);v.sh=XM.on?s*.07:0}return true};
 const cur=()=>open?large:vis?small:null;
 const still=()=>{const v=cur();if(v&&fit(v))paint(v)};          // draw one frame (used when motion is switched off on the device)
 function frame(t){requestAnimationFrame(frame);const v=cur();if(document.hidden||!v){last=0;return}
@@ -1462,6 +1809,313 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{const a=map[e.target.id];a&
 Object.keys(map).forEach(id=>{const s=document.getElementById(id);s&&io.observe(s)})});
 run('ink',()=>{const all=$$('[data-draw]');if(!('IntersectionObserver' in window)){all.forEach(e=>e.classList.add('seen'));return}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{threshold:.5});all.forEach(e=>io.observe(e))});
+
+// =========================================================================
+// CHRISTMAS. Everything from here to the end runs only while <html> has the
+// class "xmas" ("christmas" in # 5 of the EDIT ZONE). It adds decoration
+// and never changes any of the content above.
+// =========================================================================
+if(XM.on){
+const isDark=()=>document.documentElement.dataset.theme==='dark';
+const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const TAU=Math.PI*2;
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'};
+
+// ---- a line under the date: days to Christmas, then to the new year
+run('xmas days',()=>{const ds=$('#datestamp');if(!ds)return;
+ const box=document.createElement('span');box.className='xm-datebox';ds.parentNode.insertBefore(box,ds);box.appendChild(ds);
+ const el=document.createElement('span');el.className='xm-days';el.setAttribute('aria-hidden','true');box.appendChild(el);
+ const HOLLY='<svg viewBox="0 0 34 24" aria-hidden="true"><path d="M17 13.5 13 12l-1-3.6-2.6 1.5-2.5-3-1.5 2.6L2 9l1.4 3-2 2.5 3.5.5 1 3 3-1.5 3 2z" fill="#1f8a4c"/><path d="M17 13.5l4-1.5 1-3.6 2.6 1.5 2.5-3 1.5 2.6L32 9l-1.4 3 2 2.5-3.5.5-1 3-3-1.5-3 2z" fill="#167a40"/><path d="M15.5 13.2 6 11.5M18.5 13.2 28 11.5" stroke="rgba(255,255,255,.35)" stroke-width=".8"/><circle cx="14.6" cy="15.4" r="2.7" fill="#e3262f"/><circle cx="19.4" cy="15.6" r="2.7" fill="#d11f2a"/><circle cx="17" cy="18.8" r="2.7" fill="#e83440"/><circle cx="13.8" cy="14.5" r=".8" fill="#fff" opacity=".8"/><circle cx="18.6" cy="14.7" r=".8" fill="#fff" opacity=".8"/></svg>';
+ const upd=()=>{const t=ist(),m=t.getUTCMonth(),d=t.getUTCDate(),y=t.getUTCFullYear();let s;
+  if(m===11&&d<24)s=(25-d)+' days to Christmas';
+  else if(m===11&&d===24)s='Christmas Eve! One more sleep';
+  else if(m===11&&d===25)s='Merry Christmas!';
+  else if(m===11&&d===31)s='New Year’s Eve!';
+  else if(m===11)s=(32-d)+' days to '+(y+1);
+  else if(m===0&&d<=6)s='Happy New Year '+y+'!';
+  else s=Math.round((Date.UTC(y,11,25)-Date.UTC(y,m,d))/864e5)+' days to Christmas';
+  if(el.dataset.s!==s){el.dataset.s=s;el.innerHTML=HOLLY+'<span>'+s+'</span>'}};
+ upd();setInterval(upd,60000)});
+
+// ---- northern lights: painted once, then laid into the sky's own drifting background (no extra layer to move)
+run('xmas aurora',()=>{const c=document.createElement('canvas');c.width=520;c.height=210;const g=c.getContext('2d');g.globalCompositeOperation='lighter';
+ [[124,20,96,'90,255,170','60,190,255',3,.36],[108,17,80,'70,230,255','140,110,255',7,.22],[96,14,70,'255,110,190','150,100,255',11,.12]].forEach(([y0,amp,len,c1,c2,seed,alpha])=>{const R=rng(seed);
+  for(let x=0;x<520;x++){const t=x/520,base=y0+Math.sin(t*TAU*1.2+seed)*amp+Math.sin(t*TAU*3.3+seed*2)*amp*.35,h=len*(.5+.5*R())*(.7+.3*Math.sin(t*TAU*2+seed)),a=alpha*Math.pow(Math.sin(t*Math.PI),.7)*(.45+.55*R());
+   const gr=g.createLinearGradient(0,base-h,0,base+3);gr.addColorStop(0,'rgba('+c2+',0)');gr.addColorStop(.55,'rgba('+c2+','+(a*.45).toFixed(3)+')');gr.addColorStop(.9,'rgba('+c1+','+a.toFixed(3)+')');gr.addColorStop(1,'rgba('+c1+',0)');
+   g.fillStyle=gr;g.fillRect(x,base-h,1,h+3)}});
+ const use=u=>document.documentElement.style.setProperty('--xaur','url("'+u+'")');
+ if(c.toBlob)c.toBlob(b=>{if(b)use(URL.createObjectURL(b))});else use(c.toDataURL())});
+
+// ---- the sky: snow falling behind the page, the moon, and Santa now and then
+run('xmas sky',()=>{
+ const R=Math.random,dust=[];let fl=[],FW=0,FH=0,lt=0,lsy=scrollY,px=-1e4,py=-1e4,moon=null,mkey='',sl=null,nextSl=performance.now()+5500;
+ addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY},{passive:true});
+ addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')px=py=-1e4},{passive:true});
+ addEventListener('mouseout',e=>{if(!e.relatedTarget)px=py=-1e4});
+ // a handful of big six-armed flakes that turn as they fall
+ const crys=col=>{const c=document.createElement('canvas');c.width=c.height=72;const q=c.getContext('2d');q.translate(36,36);q.strokeStyle=col;q.lineCap='round';q.lineWidth=2.6;
+  for(let k=0;k<6;k++){q.rotate(Math.PI/3);q.beginPath();q.moveTo(0,0);q.lineTo(0,-31);q.moveTo(0,-13);q.lineTo(-7,-20);q.moveTo(0,-13);q.lineTo(7,-20);q.moveTo(0,-22);q.lineTo(-5,-27);q.moveTo(0,-22);q.lineTo(5,-27);q.stroke()}return c};
+ const CRY={d:crys('#ffffff'),l:crys('#7f9bd0')};let big=[];
+ function make(W,H){const n=Math.round(Math.max(70,Math.min(250,W*H/5600)));fl=[];big=[];
+  for(let i=0;i<n;i++){const z=R();fl.push({x:R()*W,y:R()*H,z,r:.55+z*z*2.3,v:16+z*44+R()*12,a:.3+z*.66,p:R()*TAU,f:.5+R()*1.3,w:5+R()*13,ox:0,oy:0})}
+  for(let i=0,m=W<700?4:8;i<m;i++)big.push({x:R()*W,y:R()*H,r:7+R()*7,v:20+R()*16,rot:R()*TAU,vr:(R()-.5)*.8,p:R()*TAU,a:.38+R()*.3});FW=W;FH=H}
+ function mkMoon(r,d,dark){const S=Math.ceil(r*5.6),c=document.createElement('canvas');c.width=c.height=Math.ceil(S*d);const g=c.getContext('2d');g.scale(d,d);const o=S/2;
+  let gr=g.createRadialGradient(o,o,r*.8,o,o,S/2);
+  if(dark){gr.addColorStop(0,'rgba(255,246,220,.3)');gr.addColorStop(.3,'rgba(255,240,200,.1)');gr.addColorStop(1,'rgba(255,240,200,0)')}
+  else{gr.addColorStop(0,'rgba(255,252,240,.95)');gr.addColorStop(.35,'rgba(255,244,214,.36)');gr.addColorStop(1,'rgba(255,244,214,0)')}
+  g.fillStyle=gr;g.fillRect(0,0,S,S);
+  if(dark){gr=g.createRadialGradient(o-r*.32,o-r*.34,r*.08,o,o,r);gr.addColorStop(0,'#fffdf3');gr.addColorStop(.65,'#f2ead0');gr.addColorStop(1,'#dbcda8');
+   g.fillStyle=gr;g.beginPath();g.arc(o,o,r,0,TAU);g.fill();g.save();g.beginPath();g.arc(o,o,r,0,TAU);g.clip();
+   [[-.32,-.18,.3,.09],[.22,.2,.24,.08],[-.06,.42,.17,.07],[.4,-.3,.13,.07],[-.45,.28,.11,.06],[.08,-.48,.09,.06]].forEach(m=>{g.fillStyle='rgba(150,130,95,'+m[3]+')';g.beginPath();g.arc(o+m[0]*r,o+m[1]*r,m[2]*r,0,TAU);g.fill()});
+   gr=g.createRadialGradient(o-r*.4,o-r*.4,r*.5,o-r*.1,o-r*.1,r*1.4);gr.addColorStop(0,'rgba(60,50,30,0)');gr.addColorStop(1,'rgba(60,50,30,.3)');g.fillStyle=gr;g.fillRect(o-r,o-r,2*r,2*r);g.restore()}
+  else{gr=g.createRadialGradient(o,o,0,o,o,r);gr.addColorStop(0,'rgba(255,255,252,1)');gr.addColorStop(.75,'rgba(255,250,232,.95)');gr.addColorStop(1,'rgba(255,246,220,0)');g.fillStyle=gr;g.beginPath();g.arc(o,o,r,0,TAU);g.fill()}
+  return {c,S}}
+ // Santa's sleigh and four reindeer, Rudolph in front. Drawn facing right with the sleigh at 0,0.
+ const DEER=[[48,-3],[78,-6],[108,-9],[138,-12]];
+ function team(g,t){const ln=(a,b,c,d)=>{g.moveTo(a,b);g.lineTo(c,d)};
+  g.lineWidth=1;g.beginPath();g.moveTo(26,-4);DEER.forEach(([dx,dy],i)=>g.lineTo(dx-8,dy+Math.sin(t*.012+i*1.1)*1.3));g.stroke();
+  g.lineWidth=.7;g.beginPath();DEER.forEach(([dx,dy],i)=>{g.moveTo(11,-15.5);g.quadraticCurveTo((11+dx)/2,dy-3,dx+9,dy-8+Math.sin(t*.012+i*1.1)*1.3)});g.stroke();
+  DEER.forEach(([dx,dy],i)=>{const s=Math.sin(t*.012+i*1.1);g.save();g.translate(dx,dy+s*1.3);
+   g.beginPath();g.ellipse(0,0,10.5,4.4,-.06,0,TAU);g.fill();
+   g.beginPath();g.moveTo(6,-2.5);g.lineTo(12,-10.5);g.lineTo(15.5,-9.5);g.lineTo(10,1.2);g.closePath();g.fill();
+   g.beginPath();g.ellipse(16.5,-11,4.3,2.3,-.28,0,TAU);g.fill();
+   g.beginPath();g.moveTo(12.6,-12.6);g.lineTo(10.6,-15.8);g.lineTo(14.2,-13.2);g.closePath();g.fill();
+   g.lineWidth=1.25;g.beginPath();ln(13.6,-12.8,11.6,-19.5);ln(11.6,-19.5,8.6,-22.4);ln(11.6,-19.5,14.8,-23.6);ln(12.6,-16.4,9.6,-17.4);g.stroke();
+   g.beginPath();g.moveTo(-9.5,-2);g.lineTo(-13.5,-4.4);g.lineTo(-10.6,.4);g.closePath();g.fill();
+   const leg=(x0,a,k)=>{const kx=x0+Math.sin(a)*5.6,ky=2.8+Math.cos(a)*5.6,a2=a+k;g.moveTo(x0,2.4);g.lineTo(kx,ky);g.lineTo(kx+Math.sin(a2)*5.2,ky+Math.cos(a2)*5.2)};
+   g.lineWidth=1.7;g.beginPath();leg(6.5,1.15+s*.45,-.9);leg(4.6,.75+s*.45,-.8);leg(-6.5,-1.05-s*.4,.7);leg(-8.4,-.7-s*.4,.75);g.stroke();g.restore()});
+  g.beginPath();g.moveTo(-24,-14);g.quadraticCurveTo(-31,-2,-22,6);g.lineTo(14,6);g.quadraticCurveTo(26,5,27,-6);g.quadraticCurveTo(28,-15,21,-14);g.quadraticCurveTo(16,-12,20,-8);g.lineTo(17,-3);g.lineTo(-12,-3);g.lineTo(-16,-14);g.closePath();g.fill();
+  g.lineWidth=2.1;g.beginPath();g.moveTo(-27,12);g.lineTo(22,12);g.quadraticCurveTo(32,12,32,4);g.quadraticCurveTo(32,-1,27.5,1);ln(-14,6,-14,12);ln(10,6,10,12);g.stroke();
+  g.beginPath();g.ellipse(-20,-20,8,9,-.25,0,TAU);g.fill();
+  g.beginPath();g.moveTo(-24,-28);g.lineTo(-17,-27.5);g.lineTo(-21,-32);g.closePath();g.fill();
+  g.beginPath();g.ellipse(-3,-10,8,9.5,0,0,TAU);g.fill();
+  g.beginPath();g.arc(-1,-21.5,4.8,0,TAU);g.fill();
+  g.beginPath();g.moveTo(-5.5,-24.5);g.quadraticCurveTo(-1,-34,7,-30.5);g.lineTo(3,-23.5);g.closePath();g.fill();
+  g.beginPath();g.arc(7.6,-30.4,1.9,0,TAU);g.fill();
+  g.lineWidth=2.2;g.beginPath();ln(2,-13,11,-15.5);g.stroke()}
+ // a flight goes from one side of the sky to the other, and most of the time right across the moon
+ function launch(t,W,H,mX,mY,mr){const dir=R()<.5?1:-1,sc=Math.max(.55,Math.min(1.05,W/1280)),m=200*sc,x0=dir>0?-m:W+m,x1=dir>0?W+m:-m;
+  let y0=H*(.18+R()*.12),y1=H*(.16+R()*.14);const arc=H*(.02+R()*.04),yAt=u=>y0+(y1-y0)*u-arc*Math.sin(Math.PI*u);
+  // most flights cross the lower half of the moon
+  if(R()<.8){const um=(mX-x0)/(x1-x0),dy=mY+mr*(.3+R()*.25)-yAt(um);y0+=dy;y1+=dy}
+  // and never fly so high that the nav and its lights hide them
+  let lo=1e9;for(let i=0;i<=20;i++)lo=Math.min(lo,yAt(i/20));const floor=100+40*sc;if(lo<floor){y0+=floor-lo;y1+=floor-lo}
+  return {t0:t,dur:Math.abs(x1-x0)/Math.max(120,Math.min(200,W*.13))*1000,x0,x1,y0,y1,arc,dir,sc}}
+ const at=(u)=>sl.y0+(sl.y1-sl.y0)*u-sl.arc*Math.sin(Math.PI*u);
+ function drawSl(g,t,dark){const u=(t-sl.t0)/sl.dur;if(u>=1){sl=null;nextSl=t+30000+R()*22000;return}
+  const x=sl.x0+(sl.x1-sl.x0)*u,y=at(u)+Math.sin(t*.0026)*3,u2=Math.min(1,u+.01),x2=sl.x0+(sl.x1-sl.x0)*u2,ang=Math.max(-.28,Math.min(.28,Math.atan((at(u2)-at(u))/((x2-x)||1)))),dd=Math.min(devicePixelRatio||1,2);
+  for(let k=0;k<2;k++)dust.push({x:x-28*sl.sc*sl.dir+(R()-.5)*6,y:y+12*sl.sc+(R()-.5)*4,vx:-sl.dir*(10+R()*24),vy:6+R()*22,l:0,m:1.1+R()*1.1,s:.5+R()*1.6});
+  g.save();g.translate(x,y);g.rotate(ang);g.scale(sl.sc*sl.dir,sl.sc);
+  const col=dark?'#0a1430':'#24324f';g.fillStyle=col;g.strokeStyle=col;g.lineCap='round';g.lineJoin='round';g.globalAlpha=1;
+  if(dark){g.shadowColor='rgba(255,212,120,.85)';g.shadowBlur=7*dd}
+  team(g,t);
+  g.shadowColor='rgba(255,50,50,1)';g.shadowBlur=(dark?14:6)*dd;g.fillStyle='#ff3b3b';g.globalAlpha=.75+.25*Math.sin(t*.01);
+  g.beginPath();g.arc(158.4,-23.4+Math.sin(t*.012+3.3)*1.3,2.1,0,TAU);g.fill();
+  g.restore();g.globalAlpha=1;g.shadowBlur=0;g.shadowColor='transparent'}
+ function drawDust(g,dt,dark){if(!dust.length)return;g.globalCompositeOperation=dark?'lighter':'source-over';
+  for(let i=dust.length-1;i>=0;i--){const p=dust[i];p.l+=dt;if(p.l>=p.m){dust.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.98;
+   const k=1-p.l/p.m,s=p.s*(.6+k*.6);g.globalAlpha=k*(dark?.9:.85);g.fillStyle=dark?(k>.6?'#fff6d0':'#ffc94a'):(k>.6?'#f2b400':'#d99400');
+   g.fillRect(p.x-s/2,p.y-s/2,s,s);if(p.s>1.5&&k>.5){g.fillRect(p.x-s*2,p.y-.35,s*4,.7);g.fillRect(p.x-.35,p.y-s*2,.7,s*4)}}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1}
+ XM.sky=(g,t,W,H,dark,mx,my)=>{
+  if(W!==FW||Math.abs(H-FH)>140||!fl.length)make(W,H);
+  const dt=lt&&t?Math.min(.05,(t-lt)/1000):0;lt=t;const sy=scrollY,ds=sy-lsy;lsy=sy;
+  // the moon by night, a low winter sun by day
+  const mr=Math.max(22,Math.min(52,Math.min(W,H)*.05)),dpr=Math.min(devicePixelRatio||1,2),key=mr+'|'+dark+'|'+dpr;
+  if(key!==mkey){moon=mkMoon(mr,dpr,dark);mkey=key}
+  const mX=W*(W<700?.8:.6)+mx*16,mY=Math.max(W<700?132:128,H*(W<700?.17:.15))+my*16;
+  g.globalAlpha=1;g.drawImage(moon.c,mX-moon.S/2,mY-moon.S/2,moon.S,moon.S);
+  if(!RM&&t){if(!sl&&t>nextSl)sl=launch(t,W,H,mX,mY,mr);if(sl)drawSl(g,t,dark)}
+  drawDust(g,dt,dark);
+  // snow: a gentle wind, a little drift with the scroll, and flakes that dodge the pointer
+  const wind=13*Math.sin(t/9000)+8*Math.sin(t/3100+1.3)+4*Math.sin(t/1700+.4),B=[new Path2D,new Path2D,new Path2D,new Path2D];
+  for(const f of fl){
+   if(dt){f.y+=f.v*dt-ds*(.12+f.z*.5);f.x+=(wind*(.35+f.z)+Math.sin(t*.001*f.f+f.p)*f.w)*dt;
+    if(px>-1e3){const dx=f.x-px,dy=f.y-py,q=dx*dx+dy*dy;if(q<8100&&q>1){const r=Math.sqrt(q),k=(1-r/90)*900*dt/r;f.ox+=dx*k;f.oy+=dy*k}}
+    f.x+=f.ox*dt;f.y+=f.oy*dt;const damp=Math.pow(.04,dt);f.ox*=damp;f.oy*=damp;
+    if(f.y>H+8){f.y=-8;f.x=R()*W}else if(f.y<-12){f.y=H+6;f.x=R()*W}
+    if(f.x>W+10)f.x-=W+20;else if(f.x<-10)f.x+=W+20}
+   const b=Math.min(3,f.a*4|0),X=f.x+mx*f.z*36,Y=f.y+my*f.z*36;B[b].moveTo(X+f.r,Y);B[b].arc(X,Y,f.r,0,TAU)}
+  g.fillStyle='#fff';for(let k=0;k<4;k++){g.globalAlpha=(k+1)/4*(dark?.92:1);g.fill(B[k])}
+  if(!dark){g.strokeStyle='rgba(78,108,160,.5)';g.lineWidth=.85;for(let k=0;k<4;k++){g.globalAlpha=.3+(k+1)/4*.6;g.stroke(B[k])}}
+  const CS=dark?CRY.d:CRY.l;
+  for(const f of big){
+   if(dt){f.y+=f.v*dt-ds*.5;f.x+=(wind*1.1+Math.sin(t*.0006+f.p)*14)*dt;f.rot+=f.vr*dt;
+    if(f.y>H+20){f.y=-20;f.x=R()*W}else if(f.y<-24){f.y=H+16;f.x=R()*W}
+    if(f.x>W+20)f.x-=W+40;else if(f.x<-20)f.x+=W+40}
+   g.globalAlpha=f.a;g.save();g.translate(f.x+mx*40,f.y+my*40);g.rotate(f.rot);g.drawImage(CS,-f.r,-f.r,2*f.r,2*f.r);g.restore()}
+  g.globalAlpha=1};
+ if(RM&&XM.skyDraw)XM.skyDraw(0)});
+
+// ---- in front of the page: sparkles after the mouse and a burst on every tap.
+//      The layer is shown only while sparkles are in the air.
+run('xmas front',()=>{const cv=$('#xmFront');if(!cv||RM)return;const g=cv.getContext('2d'),R=Math.random,pt=[];let W=0,H=0,d=1,last=0,lastE=0,running=false;
+ const sp=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n/2);return c};
+ const soft=col=>sp(64,(q,o)=>{const gr=q.createRadialGradient(o,o,0,o,o,o);gr.addColorStop(0,col(1));gr.addColorStop(.42,col(.5));gr.addColorStop(1,col(0));q.fillStyle=gr;q.fillRect(0,0,64,64)});
+ const crys=col=>sp(72,(q,o)=>{q.translate(o,o);q.strokeStyle=col;q.lineCap='round';q.lineWidth=2.6;for(let k=0;k<6;k++){q.rotate(Math.PI/3);q.beginPath();q.moveTo(0,0);q.lineTo(0,-31);q.moveTo(0,-13);q.lineTo(-7,-20);q.moveTo(0,-13);q.lineTo(7,-20);q.moveTo(0,-22);q.lineTo(-5,-27);q.moveTo(0,-22);q.lineTo(5,-27);q.stroke()}});
+ const star=(c1,glow)=>sp(48,(q,o)=>{q.translate(o,o);const gr=q.createRadialGradient(0,0,0,0,0,o);gr.addColorStop(0,glow);gr.addColorStop(1,'rgba(255,210,90,0)');q.fillStyle=gr;q.fillRect(-o,-o,2*o,2*o);q.fillStyle=c1;q.beginPath();for(let k=0;k<8;k++){const r=k%2?2.6:15,a=k*Math.PI/4;q.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}q.closePath();q.fill()});
+ const SET={dark:{soft:soft(a=>'rgba(255,255,255,'+a+')'),crys:crys('#ffffff'),star:star('#fff6d6','rgba(255,226,140,.75)'),dot:soft(a=>'rgba(255,214,110,'+a+')'),red:soft(a=>'rgba(255,90,90,'+a+')')},
+  light:{soft:soft(a=>'rgba(150,175,220,'+(a*.75)+')'),crys:crys('#7f9bd0'),star:star('#e9a800','rgba(255,214,100,.55)'),dot:soft(a=>'rgba(228,160,12,'+a+')'),red:soft(a=>'rgba(211,35,43,'+a+')')}};
+ const size=()=>{d=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d)};
+ const kick=()=>{if(running)return;running=true;last=0;cv.style.visibility='visible';requestAnimationFrame(frame)};
+ const add=(x,y,vx,vy,m,s,k,gr)=>{if(pt.length>280)pt.shift();pt.push({x,y,vx,vy,l:0,m,s,k,gr,rot:R()*TAU,vr:(R()-.5)*7});kick()};
+ XM.burst=(x,y,n,kind)=>{for(let i=0;i<n;i++){const a=R()*TAU,v=70+R()*230,k=kind==='gold'?(i%3?'star':'dot'):(i%4===0?'red':i%2?'crys':'star');add(x,y,Math.cos(a)*v,Math.sin(a)*v-60,.75+R()*.6,(k==='crys'?6:k==='star'?7:5)+R()*7,k,260)}};
+ addEventListener('pointerdown',e=>{if(e.button>0||!e.target.closest||e.target.closest('#life,.globe-btn,#gmStage,input,textarea,select,.xm-treebtn,.xm-orn'))return;XM.burst(e.clientX,e.clientY,e.pointerType==='mouse'?12:9,'snow')},{passive:true});
+ if(FINE)addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const n=performance.now();if(n-lastE<34)return;lastE=n;add(e.clientX+(R()-.5)*6,e.clientY+(R()-.5)*6,(R()-.5)*24,16+R()*26,.5+R()*.35,4+R()*5,R()<.55?'star':'dot',40)},{passive:true});
+ function frame(t){const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;
+  if(cv.clientWidth!==W||cv.clientHeight!==H)size();
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);const dark=isDark(),S=dark?SET.dark:SET.light;
+  g.globalCompositeOperation=dark?'lighter':'source-over';
+  for(let i=pt.length-1;i>=0;i--){const p=pt[i];p.l+=dt;if(p.l>=p.m){pt.splice(i,1);continue}p.vy+=p.gr*dt;p.vx*=Math.pow(.3,dt);p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+   const k=1-p.l/p.m,s=p.s*(.45+.55*k);g.globalAlpha=Math.min(1,k*1.6);g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.drawImage(S[p.k],-s,-s,2*s,2*s);g.restore()}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  if(pt.length&&!document.hidden)requestAnimationFrame(frame);else{pt.length=0;g.clearRect(0,0,W,H);cv.style.visibility='hidden';running=false}}
+ size()});
+
+// ---- a string of lights hanging under the nav, changing its pattern every few seconds
+// (the string is its own fixed layer right under the nav, not inside it: the nav blurs the sky behind it,
+//  and keeping the twinkling out of that blur keeps scrolling smooth)
+run('xmas lights',()=>{const nav=$('.nav');if(!nav)return;const box=document.createElement('div');box.className='xm-lights';box.setAttribute('aria-hidden','true');nav.parentNode.insertBefore(box,nav.nextSibling);
+ const COL=['r','y','g','b'],MODES=['tw','ch','tw','al','br'];let w0=0,mi=0,ft=0;
+ const place=()=>{const r=nav.getBoundingClientRect();box.style.left=(r.left+14)+'px';box.style.width=Math.max(0,r.width-28)+'px';box.style.top=(r.bottom-3)+'px'};
+ function build(){place();const w=Math.round(box.clientWidth);if(!w||w===w0)return;w0=w;const n=Math.max(2,Math.round(w/240)),seg=w/n,cy=25;let wire='',bulbs='',glows='',k=0;
+  for(let i=0;i<n;i++){const x0=i*seg,x1=x0+seg,cx=(x0+x1)/2;wire+='M'+x0.toFixed(1)+' 3Q'+cx.toFixed(1)+' '+cy+' '+x1.toFixed(1)+' 3';
+   for(let j=1,m=Math.max(3,Math.round(seg/26));j<m;j++){const u=j/m,iu=1-u,X=iu*iu*x0+2*iu*u*cx+u*u*x1,Y=iu*iu*3+2*iu*u*cy+u*u*3,a=Math.atan2(2*iu*(cy-3)+2*u*(3-cy),2*iu*(cx-x0)+2*u*(x1-cx))*57.2958+((k*37)%13-6);
+    const r=a/57.2958;
+    bulbs+='<g class="b c'+COL[k%4]+'" transform="translate('+X.toFixed(1)+' '+Y.toFixed(1)+') rotate('+a.toFixed(1)+')"><rect class="s" x="-2.4" y="-.6" width="4.8" height="4.8" rx="1.1"/><path class="l" d="M0 3.8c-3.4 0-4.4 3.4-3.9 6.3.5 3 2.4 5.3 3.9 6.5 1.5-1.2 3.4-3.5 3.9-6.5.5-2.9-.5-6.3-3.9-6.3z"/><ellipse class="h" cx="-1.4" cy="8.4" rx=".95" ry="2.2"/></g>';
+    glows+='<i class="c'+COL[k%4]+(k%2?' e':' o')+'" style="left:'+(X-Math.sin(r)*10).toFixed(1)+'px;top:'+(Y+Math.cos(r)*10).toFixed(1)+'px;--t:'+(1.3+((k*7)%9)*.17).toFixed(2)+'s;--d:'+(-((k*13)%17)*.23).toFixed(2)+'s;--c:'+(-k*.11).toFixed(2)+'s"></i>';k++}}
+  box.innerHTML='<svg viewBox="0 0 '+w+' 36" preserveAspectRatio="none"><path class="w" d="'+wire+'"/>'+bulbs+'</svg>'+glows}
+ box.dataset.m='tw';build();
+ if('ResizeObserver' in window)new ResizeObserver(()=>build()).observe(nav);addEventListener('resize',build);
+ if(!RM)setInterval(()=>{if(document.hidden||box.dataset.m==='fl')return;mi=(mi+1)%MODES.length;box.dataset.m=MODES[mi]},7000);
+ XM.flash=()=>{if(RM)return;box.dataset.m='fl';clearTimeout(ft);ft=setTimeout(()=>{box.dataset.m=MODES[mi]},2400)}});
+
+// ---- snow settled on top of the cards and buttons (drawn to fit each one, redrawn when it resizes)
+run('xmas snow caps',()=>{
+ const LIST=[['.nav',1],['.status',.7],['.card.query',1],['.card.game',1],['.timer',1],['.sk .t',1],['.fcard .shot',1],['.rs',1],['.cs',1],['.co',1],['.plan',1],['.reach',1],['.ses',1],['.btn.p',.86],['.plan .btn',.86],['#ty',1],['.gm-side',1]];
+ const items=[];let n=0;
+ LIST.forEach(([sel,fr])=>$$(sel).forEach(el=>{if(el._xs)return;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','xm-snow');s.setAttribute('aria-hidden','true');el.appendChild(s);el._xs={el,s,fr,seed:++n*7919+13,w:-1};items.push(el._xs)}));
+ function build(it){const w=it.el.offsetWidth;if(!w||w===it.w)return;it.w=w;const R=rng(it.seed),cw=Math.round(w*it.fr+8),E=11;
+  let d='M2 '+(E+2.5)+'C-.5 '+(E+.5)+' .5 '+(E-3.5)+' 4.5 '+(E-4.5),x=4.5;
+  while(x<cw-14){const nx=Math.min(cw-5,x+12+R()*30),ty=E-7-R()*7;d+='Q'+((x+nx)/2).toFixed(1)+' '+ty.toFixed(1)+' '+nx.toFixed(1)+' '+(E-4-R()*2.5).toFixed(1);x=nx}
+  d+='C'+(cw+.5)+' '+(E-3.5)+' '+(cw+.5)+' '+(E+.5)+' '+(cw-2)+' '+(E+2.5);
+  let bx=cw-6;while(bx>10){bx-=16+R()*44;if(bx<10)break;if(R()<.6){const r=1.6+R()*1.9,l=2.5+R()*5.5;d+='L'+(bx+r).toFixed(1)+' '+(E+2.5)+'C'+(bx+r).toFixed(1)+' '+(E+2.5+l).toFixed(1)+' '+(bx-r).toFixed(1)+' '+(E+2.5+l).toFixed(1)+' '+(bx-r).toFixed(1)+' '+(E+2.5)}}
+  d+='L2 '+(E+2.5)+'Z';
+  it.s.setAttribute('viewBox','0 0 '+cw+' 22');it.s.style.width=cw+'px';it.s.style.left=((w-cw)/2)+'px';
+  it.s.innerHTML='<path d="'+d+'" fill="url(#xm-snowg)"/>'}
+ items.forEach(build);
+ if('ResizeObserver' in window){const ro=new ResizeObserver(es=>es.forEach(e=>e.target._xs&&build(e.target._xs)));items.forEach(it=>ro.observe(it.el))}
+ else addEventListener('resize',()=>items.forEach(build))});
+
+// ---- ornaments hanging at the top of a few sections. They swing, wobble when touched and sparkle when tapped.
+run('xmas ornaments',()=>{
+ const CAP='<path d="M19.4 7.6a2.6 2.6 0 0 1 5.2 0" fill="none" stroke="url(#xm-metal)" stroke-width="1.5"/><rect x="17" y="7" width="10" height="7" rx="1.8" fill="url(#xm-metal)"/><path d="M17 9.4h10" stroke="rgba(90,60,0,.35)" stroke-width=".8"/>';
+ const SVG={
+  ball:(c,sym)=>'<svg class="ob" viewBox="0 0 44 60">'+CAP+'<circle cx="22" cy="36" r="19.5" fill="url(#xm-b'+c+')"/><path d="M3.3 30.5c6.2 3.4 12.4 3.4 18.7 0s12.5-3.4 18.7 0" fill="none" stroke="rgba(255,232,160,.7)" stroke-width="1.4"/>'
+   +(sym?'<text x="22" y="49" text-anchor="middle" font-size="13.5" font-family="Georgia,\'Times New Roman\',serif" font-style="italic" fill="rgba(255,238,185,.95)">'+sym+'</text>':'<path d="M7 42c5 2.6 10 2.6 15 0s10-2.6 15 0" fill="none" stroke="rgba(255,232,160,.45)" stroke-width="1"/>')
+   +'<ellipse cx="14.5" cy="26.5" rx="5.6" ry="3.2" fill="#fff" opacity=".45" transform="rotate(-38 14.5 26.5)"/><circle cx="11.6" cy="32.4" r="1.3" fill="#fff" opacity=".7"/></svg>',
+  drop:c=>'<svg class="ob ob-d" viewBox="0 0 44 80">'+CAP+'<path d="M22 14C33 15 35.5 28.5 29.5 38.5 26.2 44 23.8 54 22 74 20.2 54 17.8 44 14.5 38.5 8.5 28.5 11 15 22 14Z" fill="url(#xm-b'+c+')"/><path d="M12.4 24.5h19.2M11.2 31h21.6M15.2 38h13.6" stroke="rgba(255,232,160,.55)" stroke-width="1.1"/><ellipse cx="17" cy="24" rx="2.4" ry="5" fill="#fff" opacity=".4" transform="rotate(14 17 24)"/></svg>',
+  star:c=>'<svg class="ob" viewBox="0 0 44 54">'+CAP+'<g transform="translate(0 3)"><path d="M22 12L26.47 23.85L39.12 24.44L29.23 32.35L32.58 44.56L22 37.6L11.42 44.56L14.77 32.35L4.88 24.44L17.53 23.85Z" fill="url(#xm-b'+c+')" stroke="rgba(110,70,0,.35)" stroke-width=".8" stroke-linejoin="round"/><path d="M22 12V37.6M4.88 24.44L29.23 32.35M39.12 24.44L14.77 32.35" stroke="rgba(255,255,255,.28)" stroke-width=".8"/></g></svg>'};
+ const SETS=[['stack',[['drop','B','',34],['ball','R','∑',70]]],['today',[['ball','R','π',56],['star','Y','',96],['drop','G','',34]]],['membership',[['ball','Y','√',48],['ball','G','',90],['star','R','',30]]],['upcoming',[['ball','B','∫',64],['drop','Y','',40]]]];
+ SETS.forEach(([id,list],si)=>{const sec=document.getElementById(id),w=sec&&sec.querySelector('.wrap');if(!w)return;
+  const box=document.createElement('div');box.className='xm-orn';box.setAttribute('aria-hidden','true');
+  box.innerHTML=list.map((o,i)=>'<span class="o" style="--l:'+o[3]+';--sw:'+(3.1+((si*3+i)%5)*.42).toFixed(2)+'s;--dl:-'+(((si*7+i*3)%9)*.37).toFixed(2)+'s"><i class="str"></i>'+SVG[o[0]](o[1],o[2])+'</span>').join('');
+  w.insertBefore(box,w.firstChild);
+  box.querySelectorAll('.o').forEach(o=>{const ob=o.querySelector('svg'),jig=()=>{o.classList.remove('jig');void o.offsetWidth;o.classList.add('jig')};
+   ob.addEventListener('pointerenter',jig);
+   ob.addEventListener('click',()=>{jig();const r=ob.getBoundingClientRect();XM.burst&&XM.burst(r.left+r.width/2,r.top+r.height*.6,20,'gold')});
+   o.addEventListener('animationend',e=>{if(e.animationName==='xo-jig')o.classList.remove('jig')})})})});
+
+// ---- the hero tree: three helices wound round a cone, x = r·cos θ and z = r·sin θ,
+//      with r = R·t and θ = 14π·t. It turns slowly, follows the mouse a little, and
+//      lights up (with the lights under the nav) when its star is clicked.
+run('xmas tree',()=>{
+ const hero=$('#home'),cv=$('#xmTree'),ow=hero&&hero.querySelector('.orbit-wrap');if(!cv||!ow)return;
+ const g=cv.getContext('2d'),wrap=hero.querySelector('.wrap'),h1=hero.querySelector('h1'),top=hero.querySelector('.hero-top'),grid=hero.querySelector('.hero-grid');
+ const cap=document.createElement('div');cap.className='xm-treecap';cap.setAttribute('aria-hidden','true');
+ cap.innerHTML='<b>r = R·t,&nbsp; θ = 14π·t</b><span>a Christmas tree is a helix on a cone</span>';ow.appendChild(cap);
+ const btn=document.createElement('button');btn.type='button';btn.className='xm-treebtn';btn.setAttribute('aria-label','Light up the Christmas tree');btn.title='Light up the tree';btn.hidden=true;wrap.appendChild(btn);
+ const RR=rng(2512),PTS=[],ORN=[],TURN=7;
+ for(let k=0;k<3;k++)for(let i=0;i<150;i++){const t=Math.pow((i+.5)/150,.66);PTS.push({t,a:t*TURN*TAU+k*TAU/3,c:k,s:RR(),ph:RR()*TAU,j:1})}
+ for(let i=0;i<110;i++)PTS.push({t:Math.pow(RR(),.6),a:RR()*TAU,c:3,s:RR(),ph:RR()*TAU,j:.3+RR()*.62});
+ for(let i=0;i<16;i++)ORN.push({t:.18+.74*(i+RR()*.7)/16,a:i*2.39996+RR()*.4,c:i%4});
+ const PAL={dark:['#ffd24a','#ff4d5a','#7af0b4','#ffffff'],light:['#d99400','#d3232b','#11854a','#7d92bf']},
+       OC={dark:['#ff3b4a','#ffcc33','#3fa9ff','#c27bff'],light:['#d3232b','#e0a000','#2b6fd6','#8b3fd6']},SP={};
+ const spr=(col,dark)=>{const key=col+dark;if(SP[key])return SP[key];const c=document.createElement('canvas');c.width=c.height=48;const q=c.getContext('2d'),gr=q.createRadialGradient(24,24,0,24,24,24);
+  if(dark){gr.addColorStop(0,'#fff');gr.addColorStop(.1,col);gr.addColorStop(.3,rgba(col,.4));gr.addColorStop(1,rgba(col,0))}
+  else{gr.addColorStop(0,col);gr.addColorStop(.22,col);gr.addColorStop(.34,rgba(col,.3));gr.addColorStop(1,rgba(col,0))}
+  q.fillStyle=gr;q.fillRect(0,0,48,48);return SP[key]=c};
+ let box=null,dpr=1,vis=true,rot=0,boost=0,last=0,mT=0,mC=0;
+ // find room beside the heading; if there is none (phones, tablets) the tree stands faintly behind it
+ function layout(){const hr=hero.getBoundingClientRect(),W=hr.width;if(!W)return;
+  const y0=top.getBoundingClientRect().bottom-hr.top+16,y1=grid.getBoundingClientRect().top-hr.top-4;
+  // measure the heading's real text, line by line (its outer box is as wide as the page)
+  let xl=0;const tw=document.createTreeWalker(h1,NodeFilter.SHOW_TEXT);for(let n=tw.nextNode();n;n=tw.nextNode()){if(!n.nodeValue.trim())continue;
+   const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects()){if(r.width>1&&r.bottom-hr.top>y0&&r.top-hr.top<y1)xl=Math.max(xl,r.right-hr.left)}}
+  const xr=W-Math.max(10,W*.015),aw=xr-xl-24,ah=y1-y0;
+  if(aw>=160&&ah>=240){const h=Math.min(ah,480),w=Math.min(aw,h*.74);box={side:true,w,h,x:xl+24+(aw-w)/2,y:y0+(ah-h)/2}}
+  else{ // no room: a faint tree at the right edge, from the top row down to the end of the heading, never over the text below it
+   const yt=top.getBoundingClientRect().top-hr.top+8,yb=h1.getBoundingClientRect().bottom-hr.top+6,h=Math.max(150,Math.min(420,yb-yt)),w=h*.74;
+   box={side:false,w,h,x:W-w*.66,y:yt}}
+  cv.style.left=box.x+'px';cv.style.top=box.y+'px';cv.style.width=box.w+'px';cv.style.height=box.h+'px';
+  dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(box.w*dpr);cv.height=Math.round(box.h*dpr);
+  hero.classList.toggle('xm-tree-back',!box.side);
+  const hd=box.h-(box.side?52:0);box.hd=hd;
+  const cw=Math.min(W-16,Math.max(box.w,320)),cl=Math.max(8,Math.min(W-cw-8,box.x+box.w/2-cw/2));
+  cap.style.left=cl+'px';cap.style.top=(box.y+hd+2)+'px';cap.style.width=cw+'px';
+  if(box.side){const wr=wrap.getBoundingClientRect();btn.hidden=false;btn.style.left=(hr.left+box.x+box.w/2-wr.left-26)+'px';btn.style.top=(hr.top+box.y+hd*.075-wr.top-26)+'px'}else btn.hidden=true;
+  draw(performance.now())}
+ function draw(t){if(!box)return;const dark=isDark(),w=box.w,hd=box.hd,al=box.side?1:.42;
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,box.h);
+  const cx=w/2,sY=hd*.075,ay=sY+hd*.05,by=hd*.79,Hc=by-ay,Rb=Math.min(Hc*.4,w*.42),D=Hc*3.4,tl=.24,ct=Math.cos(tl),st=Math.sin(tl),mid=(ay+by)/2,k=Hc/320;
+  const P=(tt,a,j)=>{const r=Rb*(.015+.985*tt)*j,X=r*Math.cos(a),Z0=r*Math.sin(a),Y0=ay+tt*Hc-mid,Y=Y0*ct-Z0*st,Z=Y0*st+Z0*ct,f=D/(D+Z);return [cx+X*f,mid+Y*f,f]};
+  const gy=mid+(Hc/2)*ct;let gr;
+  // snow under the tree, and the trunk
+  g.save();g.globalAlpha=al;g.translate(cx,gy);g.scale(1,.3);gr=g.createRadialGradient(0,0,0,0,0,Rb*1.6);
+  gr.addColorStop(0,dark?'rgba(236,244,255,.55)':'rgba(255,255,255,1)');gr.addColorStop(.6,dark?'rgba(200,220,255,.15)':'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,Rb*1.6,0,TAU);g.fill();g.restore();
+  g.globalAlpha=al;g.fillStyle=dark?'#4a2a12':'#6b3b1c';g.fillRect(cx-Rb*.07,gy-Rb*.22,Rb*.14,Rb*.22);
+  // the lights: back half first, then the front half, so the tree has depth
+  const pal=PAL[dark?'dark':'light'],oc=OC[dark?'dark':'light'],a0=rot+mC,tw=t*.0032,bo=1+boost*.5;
+  const pts=front=>{g.globalCompositeOperation=dark?'lighter':'source-over';
+   for(const p of PTS){const a=p.a+a0,sn=Math.sin(a);if((sn<0)!==front)continue;const q=P(p.t,a,p.j),fb=.5-.5*sn,gl=p.c===3,sz=(gl?4:6+p.s*4.2)*k*q[2]*(.72+.38*fb)*bo;
+    g.globalAlpha=al*(gl?.5:1)*(.16+.84*fb)*(.55+.45*Math.sin(tw*(.7+p.s)+p.ph));g.drawImage(spr(pal[p.c],dark),q[0]-sz,q[1]-sz,sz*2,sz*2)}};
+  const orns=front=>{g.globalCompositeOperation='source-over';
+   for(const o of ORN){const a=o.a+a0,sn=Math.sin(a);if((sn<0)!==front)continue;const q=P(o.t,a,1.04),fb=.5-.5*sn,r=Math.max(1.8,5.4*k*q[2]),c=oc[o.c];
+    gr=g.createRadialGradient(q[0]-r*.35,q[1]-r*.4,r*.1,q[0],q[1],r);gr.addColorStop(0,'#fff');gr.addColorStop(.3,c);gr.addColorStop(1,rgba(c,.9));
+    g.globalAlpha=al*(.28+.72*fb);g.fillStyle=gr;g.beginPath();g.arc(q[0],q[1],r,0,TAU);g.fill()}};
+  pts(false);orns(false);pts(true);orns(true);
+  // presents under the tree (only when it stands in the open)
+  g.globalCompositeOperation='source-over';g.globalAlpha=al;
+  if(box.side)[[-.92,.46,.34,'#d3232b','#ffd24a','.sql'],[.02,.38,.44,'#11854a','#ff5060','.py'],[.9,.46,.3,'#e6a40c','#c8102e','.xlsx']].forEach(([dx,gw,gh,c1,c2,lab])=>{
+   const bw=Rb*gw,bh=Rb*gh,x0=cx+dx*Rb-bw/2,y0=gy+Rb*.2-bh,lh=bh*.22;
+   g.fillStyle=c1;g.fillRect(x0,y0,bw,bh);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(x0+bw*.7,y0,bw*.3,bh);
+   g.fillStyle=c2;g.fillRect(x0+bw*.66,y0,bw*.1,bh);
+   g.fillStyle=c1;g.fillRect(x0-bw*.05,y0-lh,bw*1.1,lh);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x0-bw*.05,y0-lh,bw*1.1,lh*.3);
+   g.fillStyle=c2;g.fillRect(x0+bw*.66,y0-lh,bw*.1,lh);
+   g.beginPath();g.ellipse(x0+bw*.71-bw*.11,y0-lh-bh*.08,bw*.12,bh*.09,-.5,0,TAU);g.ellipse(x0+bw*.71+bw*.11,y0-lh-bh*.08,bw*.12,bh*.09,.5,0,TAU);g.fill();
+   if(Rb>56){g.fillStyle='rgba(255,255,255,.92)';g.font='600 '+Math.max(7.5,Rb*.085).toFixed(1)+'px "IBM Plex Mono",ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,x0+bw*.33,y0+bh*.56)}});
+  // the star on top: a glow, slow rays, and a gold star that turns
+  const rs=Hc*.072*(1+boost*.4);g.globalCompositeOperation=dark?'lighter':'source-over';
+  gr=g.createRadialGradient(cx,sY,0,cx,sY,rs*3.6);gr.addColorStop(0,dark?'rgba(255,226,140,.85)':'rgba(255,206,80,.55)');gr.addColorStop(.35,dark?'rgba(255,200,90,.22)':'rgba(255,206,80,.16)');gr.addColorStop(1,'rgba(255,200,90,0)');
+  g.globalAlpha=al;g.fillStyle=gr;g.beginPath();g.arc(cx,sY,rs*3.6,0,TAU);g.fill();
+  if(dark){g.save();g.translate(cx,sY);g.rotate(t*.00025);g.strokeStyle='rgba(255,236,170,.55)';g.lineWidth=1;for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(0,rs*1.25);g.lineTo(0,rs*(i%2?2.3:3.4));g.stroke()}g.restore()}
+  g.globalCompositeOperation='source-over';const sx=.3+.7*Math.abs(Math.cos(t*.0008));
+  g.save();g.translate(cx,sY);g.scale(sx,1);g.beginPath();for(let i=0;i<10;i++){const r=i%2?rs*.44:rs,an=-Math.PI/2+i*Math.PI/5;g.lineTo(Math.cos(an)*r,Math.sin(an)*r)}g.closePath();
+  gr=g.createLinearGradient(-rs,-rs,rs,rs);gr.addColorStop(0,'#fff7cf');gr.addColorStop(.5,'#ffd24a');gr.addColorStop(1,'#d48f00');g.fillStyle=gr;g.fill();g.lineWidth=.8/sx;g.strokeStyle='rgba(140,88,0,.55)';g.stroke();g.restore();
+  g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ function frame(t){requestAnimationFrame(frame);if(!vis||document.hidden||!box){last=0;return}const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;
+  rot+=dt*(.32+boost*7);boost*=Math.exp(-dt/.9);mC+=(mT-mC)*Math.min(1,dt*3);draw(t)}
+ btn.addEventListener('click',()=>{boost=1;XM.flash&&XM.flash();const r=btn.getBoundingClientRect();XM.burst&&XM.burst(r.left+r.width/2,r.top+r.height/2,34,'gold');if(RM)draw(0)});
+ addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mT=(e.clientX/innerWidth-.5)*1.1},{passive:true});
+ if('IntersectionObserver' in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting},{rootMargin:'80px'}).observe(hero);
+ let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120)});
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
+ layout();whenGo(()=>setTimeout(layout,60));
+ new MutationObserver(()=>{if(RM)draw(0)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ if(!RM)requestAnimationFrame(frame)});
+}
 })();
 </script>
 </body>
