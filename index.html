@@ -121,8 +121,9 @@ const SITE = {
     email:    "classeswithme@gmail.com",
   },
 
-  // Membership price shown on the Pro card
-  price: "₹60/- only",
+  // Membership prices shown on the two member cards
+  price:  "₹59/- only",    // Freshers Projects card: every project released till 31 December 2026
+  price2: "₹119/- only",   // AI Projects + Case Study card: every new project from 1 January 2027
 
   // Project playlists, newest first. Copy one { ... }, line and edit it to add a project.
   projects: [
@@ -588,7 +589,7 @@ a:hover>.go{background-size:100% 42%}
 .count .l{color:var(--pencil);margin-right:auto}
 
 /* ---------- 13. membership ---------- */
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem;margin-top:3.2rem}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;margin-top:3.2rem}
 .plan{padding:1.4rem 1.5rem 1.6rem;position:relative;display:flex;flex-direction:column;align-items:flex-start}
 .plan .f{font:500 .82rem var(--mono);color:var(--pencil)}
 .plan h3{font-size:2rem;letter-spacing:-.03em;margin-top:.8rem}
@@ -612,6 +613,10 @@ a:hover>.go{background-size:100% 42%}
 .badge svg{position:absolute;inset:-8% -5%;width:110%;height:116%}
 .badge .ink path{stroke:#d42a22}
 .best{font:700 1.2rem/1 var(--hand);color:var(--hl);margin-left:.6rem}
+/* three plans side by side: a slightly smaller price so "₹119/- only" fits */
+.plans .plan .price{font-size:clamp(2rem,3.2vw,2.9rem)}
+.plans .plan-note{font:700 1.15rem/1.3 var(--hand);color:var(--red);margin:-.5rem 0 1.4rem;rotate:-1deg}
+@media(max-width:1100px){.plans{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:2.8rem}.plans .plan.pro{grid-column:1/-1}.plans .plan .price{font-size:clamp(2.2rem,5vw,3.2rem)}}
 @media(max-width:760px){.plans{grid-template-columns:minmax(0,1fr);gap:2.4rem}}
 
 /* ---------- 13b. membership globe ---------- */
@@ -900,6 +905,9 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
 .xmas .plan.pro{isolation:isolate;background-color:#b5121f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.1' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M14 7.5v13M8.4 10.75l11.2 6.5M8.4 17.25l11.2-6.5'/%3E%3Cpath d='M42 35.5v13M36.4 38.75l11.2 6.5M36.4 45.25l11.2-6.5'/%3E%3C/g%3E%3Ccircle cx='42' cy='14' r='1.5' fill='%23fff' fill-opacity='.12'/%3E%3Ccircle cx='14' cy='42' r='1.5' fill='%23fff' fill-opacity='.12'/%3E%3C/svg%3E"),linear-gradient(160deg,#dc2532,#b3121f 52%,#880a15);border-color:#7a0913}
 .xmas .plan.pro::before{content:'';position:absolute;z-index:-1;pointer-events:none;top:0;bottom:0;left:28%;width:24px;background:linear-gradient(90deg,rgba(255,210,110,.45) 0 1px,rgba(70,0,8,.24) 1px calc(100% - 1px),rgba(255,210,110,.45) calc(100% - 1px))}
 .xm-bow{position:absolute;left:calc(28% + 12px);top:-34px;width:92px;translate:-50% 0;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(60,0,0,.35))}
+/* with three plans the present is narrower: the ribbon and bow move left, clear of the "New in 2027" sticker */
+.xmas .plans .plan.pro::before{left:14%}
+.plans .plan.pro .xm-bow{left:calc(14% + 12px)}
 .xm-bow svg{display:block;width:100%;height:auto;overflow:visible}
 .xmas .badge{z-index:5}
 /* the tip button becomes a bauble */
@@ -1133,7 +1141,7 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
 <!-- ============================ MEMBERSHIP ============================ -->
 <section id="membership"><div class="wrap">
   <h2>Free is good. Pro is better.</h2>
-  <p class="lead">Enjoying the free projects? Get the premium builds, made for maximum learning value.</p>
+  <p class="lead">Enjoying the free projects? Get the premium builds, made for maximum learning value. From 1 January 2027, every new member project goes to <b>AI Projects + Case Study</b>. <b>Freshers Projects</b> keeps every project released till 31 December 2026.</p>
   <div class="plans">
     <div class="card plan">
       <span class="f">starter.plan</span><h3>Starter</h3><p>Access to every basic project</p>
@@ -1141,14 +1149,22 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
       <ul><li>All free projects</li><li>Community support</li><li>Basic source code</li><li>Weekly updates</li></ul>
       <a class="btn" data-link="youtube" href="https://youtube.com/@classeswithme_1?si=37my6EtoI4w0E1UU">Get started</a>
     </div>
+    <div class="card plan">
+      <span class="f">freshers.plan</span><h3>Freshers Projects</h3><p>Every member project released till 31 December 2026</p>
+      <div class="price" id="price">₹59/- only</div>
+      <div class="tags"><span>Easy</span><span>Intermediate</span><span>Hard</span><span>15 projects + 1 AI Project</span><span>4 case studies</span></div>
+      <ul><li>Everything in Starter</li><li>All old member projects, till December 2026</li><li>AI Premium project source</li><li>Step-by-step tutorials</li><li>Priority support</li><li>Downloadable resources</li><li>FAANG level case study</li></ul>
+      <p class="plan-note">New projects from January 2027 are in AI Projects + Case Study.</p>
+      <a class="btn" data-link="join" href="https://www.youtube.com/channel/UC23Ae14UR3bU9ywZ7Wm7f0A/join">Join on YouTube</a>
+    </div>
     <div class="card plan pro">
       <span class="xm xm-bow" aria-hidden="true"><svg viewBox="0 0 100 56"><path d="M45 36 33.5 53l5.4-1.2 3.4 3.8L50 38z" fill="url(#xm-bowg)"/><path d="M55 36l11.5 17-5.4-1.2-3.4 3.8L50 38z" fill="url(#xm-bowg)"/><path d="M48 31C38 12 14 6 9 18c-4 10 6 20 21 19 8-.5 14-3 18-6z" fill="url(#xm-bowg)"/><path d="M52 31C62 12 86 6 91 18c4 10-6 20-21 19-8-.5-14-3-18-6z" fill="url(#xm-bowg)"/><path d="M46 30.5C38 18.5 22 14.5 17.5 20.5c-3 4 1 10 9 11 8 .8 13.5-.3 19.5-1z" fill="rgba(120,70,0,.3)"/><path d="M54 30.5c8-12 24-16 28.5-10 3 4-1 10-9 11-8 .8-13.5-.3-19.5-1z" fill="rgba(120,70,0,.3)"/><rect x="42" y="25" width="16" height="14" rx="5" fill="url(#xm-bowg)"/><path d="M44.5 28.5c3-1.4 8-1.4 11 0" stroke="rgba(255,255,255,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M13.5 15.5c4.5-5 12.5-5 20 .5M66.5 16c7.5-5.5 15.5-5.5 20-.5" stroke="rgba(255,255,255,.5)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span>
-      <span class="badge" data-draw><span id="price">₹59/- only</span><svg class="ink" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M100 8C150 5 193 20 191 42C189 64 140 75 95 74C48 73 8 62 9 38C10 16 55 6 112 9"/></svg></span>
-      <span class="f">pro.plan<span class="best">best value</span></span><h3>Pro Member</h3><p>The highest-quality projects, every difficulty</p>
-      <div class="price">Membership</div>
-      <div class="tags"><span>Easy</span><span>Intermediate</span><span>Hard</span><span>15 projects + 1 AI Project</span><span>4 case studies</span></div>
-      <ul><li>Everything in Starter</li><li>AI Premium project source</li><li>Step-by-step tutorials</li><li>Priority support</li><li>Downloadable resources</li><li>FAANG level case study</li></ul>
-      <a class="btn" data-link="join" href="https://www.youtube.com/channel/UC23Ae14UR3bU9ywZ7Wm7f0A/join">Join Pro</a>
+      <span class="badge" data-draw>New in 2027<svg class="ink" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M100 8C150 5 193 20 191 42C189 64 140 75 95 74C48 73 8 62 9 38C10 16 55 6 112 9"/></svg></span>
+      <span class="f">ai_projects.plan<span class="best">recommended</span></span><h3>AI Projects + Case Study</h3><p>A new AI project or case study every month, from January 2027</p>
+      <div class="price" id="price2">₹119/- only</div>
+      <div class="tags"><span>New every month</span><span>AI projects</span><span>Case studies</span><span>All old projects too</span></div>
+      <ul><li>Everything in Freshers Projects, so every old project till December 2026</li><li>A new member project every month from 1 January 2027</li><li>New AI projects through 2027</li><li>Real case studies, starting with the NYC Taxi project in January 2027 (Excel, Python, SQL, JEV AI, Power BI)</li></ul>
+      <a class="btn" data-link="join" href="https://www.youtube.com/channel/UC23Ae14UR3bU9ywZ7Wm7f0A/join">Join on YouTube</a>
     </div>
   </div>
 
@@ -1282,7 +1298,7 @@ footer{position:relative;z-index:2;margin-top:2rem;background-color:var(--solid)
       <div class="gm-h">lines landing now</div>
       <ul id="gmFeed" aria-hidden="true"></ul>
       <p class="gm-note">No line to your country? YouTube does not sell channel memberships everywhere yet. Pakistan, Bangladesh, Nepal, Sri Lanka and Russia are not on its list.</p>
-      <a class="btn p" data-link="join" href="https://www.youtube.com/channel/UC23Ae14UR3bU9ywZ7Wm7f0A/join">Join Pro</a>
+      <a class="btn p" data-link="join" href="https://www.youtube.com/channel/UC23Ae14UR3bU9ywZ7Wm7f0A/join">Join the membership</a>
     </div>
   </div>
   </div>
@@ -1365,7 +1381,7 @@ run('menu',()=>{const m=$('#menu'),l=$('#links');const set=o=>{l.classList.toggl
 
 // ---- channel links
 run('links',()=>{const C=SITE.channel||{};$$('[data-link]').forEach(a=>{const k=a.dataset.link;if(k==='email'){if(C.email)a.href='mailto:'+C.email}else if(C[k])a.href=C[k]})});
-run('price',()=>{if(SITE.price)$('#price').textContent=SITE.price});
+run('price',()=>{if(SITE.price)$('#price').textContent=SITE.price;if(SITE.price2)$('#price2').textContent=SITE.price2});
 
 // ---- handwritten date, top right of the page
 run('date',()=>{const t=ist();$('#datestamp').textContent=DAY[t.getUTCDay()]+', '+p2(t.getUTCDate())+' / '+p2(t.getUTCMonth()+1)+' / '+t.getUTCFullYear()});
