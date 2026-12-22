@@ -1,3 +1,28 @@
+// HOLIDAY SETTINGS • India time, inclusive dates. Daily links stay in index.html.
+// mode can be "auto", "space", "christmas" or "newyear".
+// In auto mode the special editions appear only within the dates below.
+// For a one-tab preview, add ?theme=christmas, ?theme=newyear or ?theme=space to the URL.
+const CWM_HOLIDAYS = {
+  mode: "auto",
+  christmas: { start: "2026-12-24", end: "2026-12-25", holidayLabel: "Christmas Edition" },
+  newyear:   { start: "2026-12-31", end: "2027-01-01", holidayLabel: "New Year Edition",
+               greeting: "Happy New Year!", message: "What will you build in 2027?",
+               countdown: "on", fireworks: "on" }
+};
+
+function editionFor(instant, query, schedule=CWM_HOLIDAYS) {
+  const modes=['christmas','newyear','space'];
+  const preview=new URLSearchParams(query).get('theme');
+  if(modes.includes(preview))return preview;
+  if(modes.includes(schedule.mode))return schedule.mode;
+  const indiaDate=new Date(instant+19800000).toISOString().slice(0,10);
+  for(const name of ['christmas','newyear']){
+    const range=schedule[name];
+    if(range.start<=indiaDate&&indiaDate<=range.end)return name;
+  }
+  return 'space';
+}
+
 // Offline cover cache. Only edit the lists at the top.
 const FULLNAMES={"4sqdhEH1s7w": "I Let AI Clean 1,200 Messy Rows in Google Sheets  | (Jev AI + GitHub) | Members Only", "jPITYUJ1cm4": "Members Exclusive 🔒 Excel Real-World Freelance Project | Data Cleaning, Pivot Tables & Dashboards", "4wVk51a06NA": "🔥 Deloitte SQL Case Study — Members Exclusive!", "WKEJNoTQAa4": "🔒 MEMBERS EXCLUSIVE | Mutual Warehouse SQL Case Study | Supply Chain Analytics", "MVo0EprJQkE": "🔥 Members Exclusive | Uber SQL Interview Case Study | Recursive CTE", "XyqZ94a31NU": "🔥 Python Data Analytics Case Study | Real Client-Style Project for Data Analysts | Members Only", "j60UtwTKp2U": "🔥 SQL Data Analytics Case Study | Solve a Real Business Problem Using SQL | Members Only", "7iiRdMDe_L8": "Python Stock Market Data Science Project 🔥 | Members Exclusive", "G4_0YyEF-v8": "Part 3 (Members) 🚀 | Advanced Data Visualization + Business Insights Project", "eUiYIiV5FTA": "📊 Complete Data Science Project Series – Part 2 | Stock Market AI Model (Members Only)", "bMZXV4gXTXY": "ADVANCED: Complete LSTM Stock Predictor | 7 Hours | Members Only: In-Depth Neural Networks | Part 1", "IbJxaeYvtIo": "I Built a Real Spotify Analytics Project Using SQL & Power BI (End-to-End)", "XEfUtpZkTvA": "Power BI Healthcare + Finance Project Tutorial | End-to-End Dashboard Analysis & Financial Insights", "iB6mQK3aut0": "Power BI Healthcare + Finance Project Tutorial | End-to-End Dashboard Analysis & Financial Insights", "L1mRb3UNAKw": "Power BI Project Explained in English | Freelance Healthcare Case Study | Basic DAX & Measures Only", "UO0w7t5k4rM": "Power BI Project in Hindi | Freelance Healthcare Case Study Explained | Basic DAX & Measures Only"}, COVERS={
 "1QIbzJfmerM":"./cwm-assets/thumbs/1QIbzJfmerM.jpg",
@@ -27,7 +52,7 @@ const FULLNAMES={"4sqdhEH1s7w": "I Let AI Clean 1,200 Messy Rows in Google Sheet
 "pgIZVhz3oyk":"./cwm-assets/thumbs/pgIZVhz3oyk.jpg",
 "pua8Bjwdvew":"./cwm-assets/thumbs/pua8Bjwdvew.jpg"
 };
-(function(){
+function startSpaceAcademy(){
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1516,4 +1541,65 @@ run('Space arcade',()=>{
   startScreen()
  }
 });
+}
+
+// Select one edition on page load. A running lesson is never interrupted.
+(function startPage(){
+  const root=document.documentElement;
+  const space=()=>{root.dataset.edition='space';startSpaceAcademy()};
+  const edition=editionFor(Date.now(),location.search);
+  if(edition==='space'||typeof SITE!=='object'||!SITE?.today){space();return}
+  const original=document.querySelector('link[rel="stylesheet"][href$="cwm-assets/academy.css"]');
+  const base='./cwm-assets/holidays/'+edition;
+  const tag=document.createElement('script'), sheet=document.createElement('link');
+  let done=false,styleReady=false,scriptReady=false;
+  const timeout=setTimeout(fallback,7000);
+  const oldTitle=document.title;
+  const old=Array.from(document.body.childNodes);
+  const show=()=>{document.body.style.removeProperty('visibility')};
+  function fallback(){
+    if(done)return;
+    done=true;
+    clearTimeout(timeout);
+    sheet.remove();tag.remove();
+    if(original)original.disabled=false;
+    root.classList.remove('xmas');
+    document.title=oldTitle;
+    show();space()
+  }
+  function useTheme(){
+    if(done||!styleReady||!scriptReady)return;
+    if(typeof tag.runHoliday!=='function'||!tag.holidayHTML){fallback();return}
+    const template=document.createElement('template');
+    template.innerHTML=tag.holidayHTML;
+    const play=document.getElementById('playroom'), sim=document.getElementById('simUI');
+    if(!template.content.querySelector('#home')||!play||!sim){fallback();return}
+    const anchor=location.hash.slice(1);
+    try{
+      if(original)original.disabled=true;
+      root.classList.toggle('xmas',edition==='christmas');
+      root.dataset.edition=edition;
+      sheet.media='all';
+      document.body.replaceChildren(template.content,play,sim);
+      document.title=tag.holidayTitle;
+      const config={...SITE,hero:{...SITE.hero,...CWM_HOLIDAYS[edition]}};
+      tag.runHoliday(config);
+      clearTimeout(timeout);
+      done=true;
+      tag.remove();
+      show();
+      if(anchor)requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView({behavior:'instant'}));
+    }catch(error){
+      console.error('Holiday edition unavailable',error);
+      document.body.replaceChildren(...old);
+      fallback()
+    }
+  }
+  document.body.style.visibility='hidden';
+  tag.onload=()=>{scriptReady=true;useTheme()};
+  sheet.onload=()=>{styleReady=true;useTheme()};
+  tag.onerror=sheet.onerror=fallback;
+  sheet.rel='stylesheet';sheet.media='print';sheet.href=base+'.css';
+  tag.src=base+'.js';
+  document.head.append(sheet,tag);
 })();
