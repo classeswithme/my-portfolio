@@ -1543,10 +1543,235 @@ run('Space arcade',()=>{
 });
 }
 
+(function () {
+'use strict';
+const PANEL_MARKUP = "<style>:host {\n  display:block; margin:clamp(1.1rem,3vw,2.4rem) 0; scroll-margin-top:7rem;\n  font:400 1rem/1.5 var(--f,system-ui,sans-serif);\n  color:var(--ink,#152a40); text-align:left;\n  --local-edge:var(--edge,#bfcbd1); --local-muted:var(--pencil,#435a69);\n}\n*,*::before,*::after { box-sizing:border-box; }\n[hidden] { display:none !important; }\n.shell {\n  background:var(--tile,var(--card,#f8fafb)); border:1px solid var(--local-edge);\n  border-radius:var(--r,20px); padding:clamp(.9rem,2.8vw,2.2rem);\n}\nh3,h4,p,pre { margin:0; }\nh3 { color:var(--head,#112a41); font-size:clamp(1.65rem,4vw,2.65rem); line-height:1.15; letter-spacing:-.04em; }\nheader p { margin:.45rem 0 1.15rem; color:var(--local-muted); }\nbutton {\n  color:inherit; background:transparent; border:1px solid var(--local-edge);\n  font:600 .92rem/1.25 var(--f,system-ui,sans-serif); padding:.58em .95em;\n  border-radius:.65rem; min-height:42px; cursor:pointer;\n}\nbutton:hover:not(:disabled) { border-color:var(--pen,#1d677c); }\nbutton:focus-visible { outline:3px solid var(--pen,#166a83); outline-offset:3px; }\nbutton:disabled { opacity:.45; cursor:default; }\nbutton.main, .topics [aria-pressed=\"true\"] { background:var(--hl,#98e6e0); color:var(--on-hl,#0c2131); border-color:transparent; }\n.topics,.samples,.controls,.values { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }\n.topics button,.samples button,.values,.listing,.console pre { font-family:var(--mono,ui-monospace,monospace); }\n.topics { padding-bottom:1.1rem; border-bottom:1px solid var(--local-edge); }\n.problem { margin:1rem 0 .75rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; }\nh4 {font-size:clamp(1.02rem,2vw,1.22rem); color:var(--head,#142e44); line-height:1.4; }\n.samples button { min-height:36px; padding:.35em .7em; font-size:.86rem; }\n.samples [aria-pressed=\"true\"] { border-color:var(--pen,#166a83); box-shadow:inset 0 0 0 1px var(--pen,#166a83); }\n.panels { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:1rem; align-items:stretch; }\n.editor { background:#0d1a28; border:1px solid #314153; border-radius:14px; color:#f3f5fa; overflow:hidden; }\n.editor-head { display:flex; justify-content:space-between; padding:.65rem .9rem; color:#afc6d2; font:500 .85rem/1.35 var(--mono,ui-monospace,monospace); border-bottom:1px solid #2c4050; }\n.listing { position:relative; margin:.55rem 0 .75rem; }\n.row { display:flex; align-items:center; min-height:2.18em; padding: .2em .3em .2em 3em; font-size:clamp(.82rem,1.4vw,1rem); }\n.row code { font:inherit; white-space:pre; tab-size:4; }\n.row[aria-current=\"step\"] { background:#193746; }\n.kw { color:#92e4e1; } .num { color:#ffc68c; } .str { color:#c6dca3; }\n.cursor { position:absolute; left:1.45rem; color:#ffd59a; transform:translateY(-50%); transition:top .24s ease; }\n.route { position:absolute; inset:0; pointer-events:none; overflow:visible; }\n.route path { fill:none; stroke:#98c4d1; stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round; }\n.inspect { padding:.15rem .25rem; display:grid; align-content:start; gap:.75rem; min-width:0; }\n.readout,.console { display:grid; gap:.35rem; }\n.label { font-size:.85rem; font-weight:700; color:var(--local-muted); }\n.values { font-size:1.03rem; font-variant-numeric:tabular-nums; }\n.values span { background:var(--card,#fff); border:1px solid var(--local-edge); padding:.14rem .45rem; border-radius:.35rem; }\n.explain { min-height:4.1em; }\n.decision { font:700 .85rem/1.5 var(--mono,ui-monospace,monospace); margin-right:.4rem; color:var(--pen,#166278); }\n.console { padding-top:.55rem; border-top:1px solid var(--local-edge); }\n.console pre { white-space:pre-wrap; font-size:.94rem; line-height:1.25; }\n.controls { margin-top:1rem; }\n@media(max-width:700px) {\n  .panels { grid-template-columns:minmax(0,1fr); }\n  .inspect { gap:.5rem; }\n  .explain { min-height:0; }\n  .row { padding-left:3.25em; }\n}\n@media(pointer:coarse){button,.samples button{min-height:44px;}}\n@media(prefers-reduced-motion:reduce){.cursor{transition:none;}}\n</style><div class=\"shell\">\n  <header>\n    <h3>Python in motion</h3>\n    <p>Play dabao, ya ek-ek line samajhne ke liye Next line chuno.</p>\n  </header>\n  <div class=\"topics\" role=\"group\" aria-label=\"Python topic\">\n    <button type=\"button\" data-topic=\"if/else\" aria-pressed=\"true\">if/else</button>\n    <button type=\"button\" data-topic=\"for\" aria-pressed=\"false\">for</button>\n    <button type=\"button\" data-topic=\"while\" aria-pressed=\"false\">while</button>\n    <button type=\"button\" data-topic=\"def\" aria-pressed=\"false\">def</button>\n  </div>\n  <div class=\"problem\">\n    <h4 data-question></h4>\n    <div class=\"samples\" role=\"group\" aria-label=\"if/else input\" data-samples>\n      <button type=\"button\" data-sample=\"3\" aria-pressed=\"true\">n = 3</button>\n      <button type=\"button\" data-sample=\"4\" aria-pressed=\"false\">n = 4</button>\n    </div>\n  </div>\n  <div class=\"panels\">\n    <div class=\"editor\">\n      <div class=\"editor-head\"><span>Python</span><span data-location></span></div>\n      <div class=\"listing\">\n        <div class=\"code-rows\"></div>\n        <span class=\"cursor\" aria-hidden=\"true\">➜</span>\n        <svg class=\"route\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><path class=\"rail\"></path><path class=\"tip\"></path></svg>\n      </div>\n    </div>\n    <div class=\"inspect\">\n      <div class=\"readout\"><span class=\"label\">Variables</span><div class=\"values\" data-values></div></div>\n      <div class=\"explain\" aria-live=\"polite\" aria-atomic=\"true\"><span class=\"decision\" data-decision hidden></span><span data-note></span></div>\n      <div class=\"console\"><span class=\"label\">Output</span><pre data-output></pre></div>\n    </div>\n  </div>\n  <div class=\"controls\" role=\"group\" aria-label=\"Playback\">\n    <button type=\"button\" data-play class=\"main\">▶ Play</button>\n    <button type=\"button\" data-back>Back</button>\n    <button type=\"button\" data-next>Next line</button>\n    <button type=\"button\" data-restart>Restart</button>\n  </div>\n</div>\n";
+function pythonLesson(topic, sample = 3) {
+  const steps = [];
+  const output = [];
+  const show = (line, values, note, decision = '') => {
+    steps.push({line, values, note, decision, output: [...output]});
+  };
+  let code, question;
+  if (topic === 'if/else') {
+    question = 'Even print hoga ya Odd?';
+    code = ['n = ' + sample, 'if n % 2 == 0:', '    print("Even")', 'else:', '    print("Odd")', 'print("Done")'];
+    const v = {n:sample};
+    show(0, v, 'n mein ' + sample + ' rakha. Ab dekho, 2 se divide karne par kya bachta hai.');
+    if (sample % 2 === 0) {
+      show(1, v, sample + ' % 2 = 0. Condition sahi hai, isliye if ke andar jao.', 'YES');
+      output.push('Even');
+      show(2, v, 'Even print hua. Ab else ko skip karke aakhri line par jao.');
+    } else {
+      show(1, v, sample + ' % 2 = 1. Condition galat hai. Even wali line chhod kar else ke andar jao.', 'NO');
+      output.push('Odd');
+      show(4, v, 'else ke andar Odd print hua. Ab aakhri line par jao.');
+    }
+    output.push('Done');
+    show(5, v, 'Done dono cases mein print hota hai. Yeh line if/else ke bahar hai.');
+  } else if (topic === 'for') {
+    question = '1 se 8 tak kitne numbers 4 se poore divide hote hain?';
+    code = ['count = 0', 'for i in range(1, 9):', '    if i % 4 == 0:', '        count += 1', 'print(count)'];
+    let count = 0;
+    show(0, {count}, 'Shuru mein count 0 hai. Yeh line sirf ek baar chalegi.');
+    for (let i = 1; i <= 8; i++) {
+      show(1, {i, count}, 'for ne ' + i + ' liya. Ab if check karega ki 4 se divide karne par kitna bachta hai.');
+      const r = i % 4;
+      if (r === 0) {
+        show(2, {i, count}, i + ' % 4 = 0. Neeche count += 1 chalega.', 'YES');
+        count += 1;
+        show(3, {i, count}, 'count ' + (count - 1) + ' se ' + count + ' hua. Ab wapas for par.');
+      } else {
+        show(2, {i, count}, i + ' % 4 = ' + r + '. count ' + count + ' hi rahega. Agla number lene ke liye wapas for par.', 'NO');
+      }
+    }
+    show(1, {i:8, count}, '8 aakhri value thi. range(1, 9) mein 9 include nahi hota. Ab loop ke bahar jao.');
+    output.push(String(count));
+    show(4, {i:8, count}, '4 aur 8 dono match hue. print(count) ne 2 dikhaya.');
+  } else if (topic === 'while') {
+    question = 'Countdown kab rukega?';
+    code = ['left = 3', 'while left > 0:', '    print(left)', '    left -= 1', 'print("Done")'];
+    let left = 3;
+    show(0, {left}, 'left mein 3 rakha. Ab while apni condition check karega.');
+    while (left > 0) {
+      show(1, {left}, left + ' > 0 sahi hai. Loop ke andar jao.', 'YES');
+      output.push(String(left));
+      show(2, {left}, left + ' print hua. Ab left ko 1 kam karo.');
+      left -= 1;
+      show(3, {left}, 'left ' + (left + 1) + ' se ' + left + ' hua. Wapas while par jaakar condition dobara check karo.');
+    }
+    show(1, {left}, '0 > 0 galat hai. Loop se bahar niklo. 0 print nahi hoga.', 'NO');
+    output.push('Done');
+    show(4, {left}, 'Loop khatam. Aakhri print ne Done dikhaya.');
+  } else if (topic === 'def') {
+    question = 'Function ka jawaab wapas kahan jaata hai?';
+    code = ['def double(n):', '    return n * 2', '', 'answer = double(3)', 'print(answer)'];
+    show(0, {}, 'Python ne double naam ka function bana liya. Andar ka code tab chalega jab double(3) call hoga.');
+    show(3, {}, 'double(3) call hua. 3 function ke andar n ko milega.');
+    show(0, {n:3}, 'Ab function ke andar hain. n ki value 3 hai. Agli line return hai.');
+    show(1, {n:3}, '3 × 2 = 6. return yeh 6 wapas double(3) wali line ko bhejta hai.');
+    show(3, {answer:6}, 'Function se 6 aaya. Ab answer mein 6 store hua.');
+    output.push('6');
+    show(4, {answer:6}, 'print(answer) ne screen par 6 dikhaya.');
+  } else {
+    throw new Error('Unknown Python walkthrough');
+  }
+  return {code, question, steps};
+}
+
+function paintPythonLine(el, text) {
+  const pattern = /("(?:[^"]*)"|\b(?:if|else|for|in|while|def|return|print|range)\b|\b\d+\b)/g;
+  let start = 0;
+  for (const token of text.matchAll(pattern)) {
+    el.append(text.slice(start, token.index));
+    const part = document.createElement('span');
+    part.className = token[0][0] === '"' ? 'str' : /^\d/.test(token[0]) ? 'num' : 'kw';
+    part.textContent = token[0];
+    el.append(part);
+    start = token.index + token[0].length;
+  }
+  el.append(text.slice(start));
+}
+
+class CWMPythonSteps extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({mode:'open'});
+    this.shadowRoot.innerHTML = PANEL_MARKUP;
+    this.topic = 'if/else';
+    this.sample = 3;
+    this.timer = null;
+    this.position = 0;
+    this.shadowRoot.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || button.disabled) return;
+      if (button.hasAttribute('data-play')) { this.togglePlay(); return; }
+      this.stop();
+      if (button.dataset.topic) { this.topic = button.dataset.topic; this.loadLesson(); return; }
+      if (button.dataset.sample) { this.sample = Number(button.dataset.sample); this.loadLesson(); return; }
+      if (button.hasAttribute('data-next')) this.position++;
+      if (button.hasAttribute('data-back')) this.position--;
+      if (button.hasAttribute('data-restart')) this.position = 0;
+      this.render();
+    });
+    this.onHide = () => { if (document.hidden && this.timer !== null) { this.stop(); this.render(); } };
+    this.resize = new ResizeObserver(() => this.placeArrows());
+  }
+  el(selector) { return this.shadowRoot.querySelector(selector); }
+  connectedCallback() {
+    this.loadLesson();
+    this.resize.observe(this.el('.listing'));
+    document.addEventListener('visibilitychange', this.onHide);
+  }
+  disconnectedCallback() {
+    this.stop();
+    this.resize.disconnect();
+    document.removeEventListener('visibilitychange', this.onHide);
+  }
+  loadLesson() {
+    this.stop();
+    this.lesson = pythonLesson(this.topic, this.sample);
+    this.position = 0;
+    this.el('[data-question]').textContent = this.lesson.question;
+    this.el('[data-samples]').hidden = this.topic !== 'if/else';
+    for (const b of this.shadowRoot.querySelectorAll('[data-topic]')) b.setAttribute('aria-pressed', String(b.dataset.topic === this.topic));
+    for (const b of this.shadowRoot.querySelectorAll('[data-sample]')) b.setAttribute('aria-pressed', String(Number(b.dataset.sample) === this.sample));
+    this.rows = this.lesson.code.map(text => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const code = document.createElement('code');
+      paintPythonLine(code, text);
+      row.append(code);
+      return row;
+    });
+    this.el('.code-rows').replaceChildren(...this.rows);
+    this.render();
+  }
+  stop() {
+    clearTimeout(this.timer);
+    this.timer = null;
+  }
+  queue() {
+    const delay = this.lesson.steps[this.position].decision ? 2300 : 1750;
+    this.timer = setTimeout(() => {
+      this.position++;
+      if (this.position === this.lesson.steps.length - 1) this.stop();
+      else this.queue();
+      this.render();
+    },delay);
+  }
+  togglePlay() {
+    if (this.timer !== null) this.stop();
+    else {
+      if (this.position === this.lesson.steps.length - 1) this.position = 0;
+      this.queue();
+    }
+    this.render();
+  }
+  placeArrows() {
+    if (!this.lesson || !this.isConnected) return;
+    const step = this.lesson.steps[this.position];
+    const next = this.lesson.steps[this.position + 1];
+    const center = i => this.rows[i].offsetTop + this.rows[i].offsetHeight / 2;
+    const at = center(step.line);
+    this.el('.cursor').style.top = at + 'px';
+    const rail = this.el('.rail'), tip = this.el('.tip');
+    if (!next) { rail.setAttribute('d',''); tip.setAttribute('d',''); return; }
+    const to = center(next.line);
+    rail.setAttribute('d','M 17 ' + at + ' H 6 V ' + to + ' H 17');
+    tip.setAttribute('d','M 13 ' + (to - 3) + ' L 17 ' + to + ' L 13 ' + (to + 3));
+  }
+  render() {
+    const s = this.lesson.steps[this.position], last = this.position === this.lesson.steps.length - 1;
+    this.rows.forEach((row,i) => {
+      if (i === s.line) row.setAttribute('aria-current','step');
+      else row.removeAttribute('aria-current');
+    });
+    this.el('[data-location]').textContent = 'Line ' + (s.line + 1);
+    const values = Object.entries(s.values).map(([label,value]) => {
+      const node = document.createElement('span');
+      node.textContent = label + ' = ' + value;
+      return node;
+    });
+    this.el('[data-values]').replaceChildren(...(values.length ? values : ['—']));
+    this.el('[data-decision]').hidden = !s.decision;
+    this.el('[data-decision]').textContent = s.decision;
+    this.el('[data-note]').textContent = s.note;
+    this.el('[data-output]').textContent = s.output.join('\n') || '—';
+    this.el('[data-back]').disabled = this.position === 0;
+    this.el('[data-next]').disabled = last;
+    this.el('[data-restart]').disabled = this.position === 0 && this.timer === null;
+    this.el('[data-play]').textContent = this.timer !== null ? 'Ⅱ Pause' : last ? '↻ Replay' : '▶ Play';
+    this.placeArrows();
+  }
+}
+if (!customElements.get('cwm-python-steps')) customElements.define('cwm-python-steps', CWMPythonSteps);
+
+})();
+
+function mountPythonSteps() {
+  const stack = document.getElementById('stack');
+  const maths = stack && stack.querySelector('#rocketlab, #tree-lesson');
+  if (!maths || stack.querySelector('cwm-python-steps')) return;
+  const host = document.createElement('cwm-python-steps');
+  host.id = 'python-in-motion';
+  host.setAttribute('role', 'region');
+  host.setAttribute('aria-label', 'Python in motion');
+  maths.after(host);
+  const pythonCard = stack.querySelector('#tool-py');
+  if (pythonCard) {
+    const link = document.createElement('a');
+    link.href = '#python-in-motion';
+    link.textContent = 'Explore Python animations';
+    link.style.cssText = 'display:inline-block;margin:.7rem 0 0;color:var(--pen);font-weight:650;text-decoration:underline;text-underline-offset:.2em';
+    pythonCard.append(link);
+  }
+}
+
 // Select one edition on page load. A running lesson is never interrupted.
 (function startPage(){
   const root=document.documentElement;
-  const space=()=>{root.dataset.edition='space';startSpaceAcademy()};
+  const space=()=>{root.dataset.edition='space';startSpaceAcademy();mountPythonSteps()};
   const edition=editionFor(Date.now(),location.search);
   if(edition==='space'||typeof SITE!=='object'||!SITE?.today){space();return}
   const original=document.querySelector('link[rel="stylesheet"][href$="cwm-assets/academy.css"]');
@@ -1584,6 +1809,7 @@ run('Space arcade',()=>{
       document.title=tag.holidayTitle;
       const config={...SITE,hero:{...SITE.hero,...CWM_HOLIDAYS[edition]}};
       tag.runHoliday(config);
+      mountPythonSteps();
       clearTimeout(timeout);
       done=true;
       tag.remove();
